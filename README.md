@@ -1,82 +1,143 @@
-# ChatPDF Pro
+<p align="center">
+  <img src="assets/store/icon-128x128.png" width="76" height="76" alt="">
+</p>
+<h1 align="center">ChatPDF Pro</h1>
+<p align="center">Export ChatGPT conversations to PDF, Markdown, and offline HTML.</p>
+<p align="center">
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.0"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.0"></a>
+  <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
+  <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
+</p>
+<p align="center">
+  <strong><a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.0/chatpdf-pro-1.0.0.zip">Download v1.0.0 ZIP</a></strong>
+  &nbsp;·&nbsp; <a href="#quick-start">Install in Chrome</a>
+  &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
+  &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
+</p>
 
-[![Release](https://img.shields.io/github/v/release/mandaldhruv/ChatPdf-Pro)](https://github.com/mandaldhruv/ChatPdf-Pro/releases/latest)
-[![Chrome](https://img.shields.io/badge/Chrome-131%2B-2749bd)](https://developer.chrome.com/blog/print-margins)
-[![License](https://img.shields.io/badge/license-MIT-2749bd)](LICENSE)
-
-Save open and shared ChatGPT conversations as readable PDFs, Markdown, or self-contained HTML. PDF exports use Chrome’s print engine for selectable text, clickable links, and vector SVG diagrams.
+![ChatPDF Pro’s message selection popup alongside two pages of a finished conversation PDF](assets/readme/chatpdf-pro-hero.png)
 
 ## Features
 
-- Export an entire chat, choose individual messages, or hide user messages.
-- Preserve supported code with syntax highlighting, equations, tables, images, charts, attachment names, footnotes, and open Canvas content.
-- Customize A4 or Letter output with Light, Dark, or Print-saver themes, bundled typography, and optional cover, contents, timestamps, and sources.
-- Export through the toolbar popup, right-click menu, keyboard shortcut, or optional floating button.
-- Process conversation content locally. External image access is opt-in. [Privacy policy](PRIVACY.md)
+- **Choose what to keep.** Export the whole conversation, select individual messages, or hide your prompts. Works with open chats and ChatGPT share links.
+- **Keep the details.** Preserve supported equations, syntax-highlighted code, tables, links, images, vector charts, and open Canvas content.
+- **Lay out the document.** Choose A4 or Letter, Light, Dark, or Print-saver, and add a cover page, linked contents, timestamps, or a sources appendix.
+- **Export from the chat.** Use the toolbar popup, right-click menu, keyboard shortcut, or optional floating button.
+
+| Format | What you get |
+| --- | --- |
+| **PDF** | Selectable text, clickable links, and vector SVG diagrams. Save using Chrome’s print dialog. |
+| **Markdown** | An editable transcript with fenced code, LaTeX source, and links. |
+| **HTML** | A self-contained document with embedded fonts and supported images. Open it offline in a browser. |
 
 ## Screenshots
 
-![ChatPDF Pro preview showing a formatted conversation, equation, and table](assets/store/preview-light-1280x800.png)
+### Message selection
 
-[Options and live document preview](assets/store/options-1280x800.png)
+Pick the turns to include and use the same selection for PDF, Markdown, or HTML. The popup follows Chrome’s light or dark appearance.
 
-<!-- Screenshot slot: toolbar popup with message selection expanded. -->
-<!-- Screenshot slot: multi-page PDF showing the Sources & Links appendix. -->
+<p align="center">
+  <a href="assets/readme/message-selection-light.png"><img src="assets/readme/message-selection-light.png" width="310" alt="Light popup with three of four conversation turns selected and PDF, Markdown, and HTML export buttons"></a>
+  <a href="assets/readme/message-selection-dark.png"><img src="assets/readme/message-selection-dark.png" width="310" alt="Dark popup showing the same turn selection and export controls"></a>
+</p>
 
-## Install from source
+### PDF output
 
-Use Chrome 131 or newer and Node.js 22 or newer.
+The cover records the conversation title, date, source, and message count. Inside, speaker labels distinguish the turns and the contents links jump to the questions.
 
-~~~shell
+<p align="center">
+  <a href="assets/readme/pdf-cover.png"><img src="assets/readme/pdf-cover.png" width="208" alt="A4 cover page with the title Making a neighborhood rain garden and the conversation details"></a>
+  <a href="assets/readme/pdf-conversation.png"><img src="assets/readme/pdf-conversation.png" width="208" alt="Light A4 PDF page with a clickable table of contents, an equation, and a runoff table"></a>
+  <a href="assets/readme/pdf-dark.png"><img src="assets/readme/pdf-dark.png" width="214" alt="Dark Letter PDF page with a cross-section diagram, highlighted Python code, and page numbering"></a>
+</p>
+
+[Open the full-size print preview](assets/store/preview-light-1280x800.png)
+
+### Live Options preview
+
+See how the theme, font, and document sections will look while you adjust your defaults.
+
+[![Options page with formatting controls on the left and a live dark document preview on the right](assets/store/options-1280x800.png)](assets/store/options-1280x800.png)
+
+## Quick start
+
+Use desktop Chrome **131 or newer**.
+
+1. [Download the release ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.0/chatpdf-pro-1.0.0.zip) and extract it.
+2. Open `chrome://extensions`. Turn on **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
+3. Open a ChatGPT conversation or share link. Click **ChatPDF Pro** in the toolbar, choose **Export this chat to PDF**, then select **Save as PDF** in Chrome. Keep **Margins** set to **Default** to use the document’s page layout.
+
+Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on macOS. To assign another shortcut, open `chrome://extensions/shortcuts`.
+
+## Privacy
+
+Conversation content is processed on your device. Chrome sync stores formatting and interface preferences. External HTTPS image access is optional and is used during export to retrieve images referenced by the chat. [Read the privacy policy](PRIVACY.md)
+
+## Build from source
+
+Use Node.js **22 or newer**.
+
+```bash
 git clone https://github.com/mandaldhruv/ChatPdf-Pro.git
 cd ChatPdf-Pro
 npm ci
 npm run build
-~~~
+```
 
-1. Open **chrome://extensions** in Chrome and enable **Developer mode**.
-2. Choose **Load unpacked** and select the generated **dist** folder. You can also extract the ZIP from [GitHub Releases](https://github.com/mandaldhruv/ChatPdf-Pro/releases/latest) and choose the folder containing manifest.json.
-3. After updating the source, rebuild, select **Reload** on the extension card, and refresh open ChatGPT tabs.
+Load `dist/` through **Load unpacked**. After making changes, rebuild, reload the extension, and refresh the ChatGPT tab.
 
-## Usage
+```bash
+npx playwright install chromium
+npm test
+npm run package
+```
 
-1. Open an accessible ChatGPT chat under **/c/** or a shared conversation under **/share/**.
-2. Open ChatPDF Pro from the toolbar. Adjust formatting and expand **Select messages** if you want a subset.
-3. Choose **Export this chat to PDF**, then choose **Save as PDF** in Chrome. Use **Default** margins for the stylesheet’s page layout. For other formats, choose **Download Markdown** or **Download HTML**.
-4. Use **Options** to change defaults, preview the document theme, show the floating button, or enable external HTTPS images. The default shortcut is **Ctrl+Shift+P** on Windows and Linux or **Command+Shift+P** on macOS.
-
-## FAQ and troubleshooting
-
-**How does the extension handle private chats?** It reads the conversation in your tab when you start message selection or export. It keeps temporary export data on the device and only stores preferences in Chrome settings sync. [Privacy policy](PRIVACY.md)
-
-**Why is an image missing?** Reload the chat to refresh expired image URLs. Enable external HTTPS images in Options for images hosted elsewhere. A server may restrict access, and tainted charts or very large images can fall back to an alt-text label.
-
-**Why doesn’t the shortcut fire?** Open **chrome://extensions/shortcuts** and assign a free shortcut. Chrome or the operating system can reserve certain combinations.
-
-**Where are PDF bookmarks?** The export has semantic headings and clickable contents entries. Chrome’s regular print dialog offers no separate bookmark control, so the document-outline panel depends on the PDF generation path and viewer.
-
-**What if a model, timestamp, or citation is missing?** The exporter uses what ChatGPT exposes on the page. Open a canvas before export. For additional cases and local verification steps, see the [test checklist and troubleshooting guide](docs/LOCAL_TESTING.md).
-
-## Project structure
+The Chromium tests use sample conversations, including a virtualized chat with 520 messages. The package command builds the release ZIP with `manifest.json` at its root. [Local test checklist](docs/LOCAL_TESTING.md) · [Chrome Web Store publishing guide](docs/PUBLISHING.md)
 
 | Directory | Contents |
 | --- | --- |
-| src | MV3 manifest, service worker, extraction, export, and extension pages |
-| assets | SVG icon source and Chrome Web Store listing images |
-| docs | Local test checklist and Chrome Web Store publishing guide |
-| scripts | Build, ZIP packaging, and store asset generation |
-| tests | Unpacked-browser integration tests and synthetic conversations |
+| [src](src) | Manifest V3 extension, ChatGPT selectors, and export renderer |
+| [assets](assets) | Icon source, README screenshots, and Chrome Web Store artwork |
+| [scripts](scripts) | Build, packaging, and store artwork scripts |
+| [tests](tests) | Chromium integration checks and sample conversations |
+| [docs](docs) | Local testing and publishing guides |
 
-## Roadmap
+## FAQ
 
-- Add more extraction fixtures for ChatGPT layout and Canvas variations.
-- Improve source chip and attachment coverage as ChatGPT exposes more metadata.
-- Localize extension controls and generated document labels.
+<details>
+<summary>Why is an image or attachment missing?</summary>
+
+Refresh the chat to renew expired image URLs. If a picture is hosted elsewhere, enable external HTTPS images in Options. Images Chrome cannot retrieve appear with alt text and a link when available. Attachments include the names and links ChatGPT exposes on the page.
+
+</details>
+
+<details>
+<summary>Why are some dates, citations, or Canvas details missing?</summary>
+
+ChatPDF Pro uses the details ChatGPT exposes on the page. Open a Canvas before exporting its content. When the conversation date is unavailable, the cover labels the date as the export date.
+
+</details>
+
+<details>
+<summary>Does the PDF have sidebar bookmarks?</summary>
+
+The export includes semantic headings and clickable contents entries. The sidebar outline depends on Chrome’s PDF output path and your PDF viewer.
+
+</details>
+
+<details>
+<summary>Why does the keyboard shortcut do nothing?</summary>
+
+Chrome or the operating system can reserve key combinations. Assign a free combination at `chrome://extensions/shortcuts`.
+
+</details>
 
 ## Contributing
 
-Open an issue with your Chrome version, the chat layout involved, and steps to reproduce using a synthetic or public conversation. Keep ChatGPT DOM selectors in **src/selectors.js**. Before opening a pull request, run **npm run build**, install Chromium with **npx playwright install chromium**, and run **npm test**. Use Conventional Commit messages.
+[Open an issue](https://github.com/mandaldhruv/ChatPdf-Pro/issues) with your Chrome version, the conversation layout, and steps to reproduce using a sample or public chat. Keep DOM selectors in [src/selectors.js](src/selectors.js) and use Conventional Commit messages.
 
-See the [changelog](CHANGELOG.md), [Chrome Web Store publishing guide](docs/PUBLISHING.md), and [MIT license](LICENSE).
+The roadmap includes more ChatGPT and Canvas layout fixtures, broader citation and attachment coverage, and localization.
+
+[Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 ChatPDF Pro is an independent extension and is not affiliated with OpenAI.
