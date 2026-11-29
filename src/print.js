@@ -65,7 +65,7 @@ function cover(meta, count) {
   return section;
 }
 
-function renderContent(fragment) {
+function renderContent(fragment, theme) {
   for (const node of fragment.querySelectorAll('[data-cpdf-tex]')) {
     const tex = node.dataset.cpdfTex;
     try {
@@ -99,6 +99,18 @@ function renderContent(fragment) {
   for (const node of fragment.querySelectorAll('details')) node.open = true;
   for (const node of fragment.querySelectorAll('img')) {
     if (!node.hasAttribute('src')) node.replaceWith(element('span', '[Image unavailable: ' + (node.alt || 'Image') + ']'));
+  }
+  if (theme === 'saver') {
+    const luminance = 'calc(r * .2126 + g * .7152 + b * .0722)';
+    const channels = [luminance, luminance, luminance].join(' ');
+    for (const node of fragment.querySelectorAll('svg, svg [fill], svg [stroke], svg [stop-color]')) {
+      for (const attribute of ['fill', 'stroke', 'stop-color']) {
+        const paint = node.getAttribute(attribute);
+        if (!paint) continue;
+        const gray = 'rgb(from ' + paint + ' ' + channels + ' / alpha)';
+        if (CSS.supports('color', gray)) node.setAttribute(attribute, gray);
+      }
+    }
   }
   for (const node of fragment.querySelectorAll('h1, h2, h3')) {
     const heading = element('h' + (Number(node.localName[1]) + 3));
@@ -146,7 +158,7 @@ function turn(message, index, settings, meta, question, afterQuestion) {
     heading.append(time);
   }
   const body = element('div', '', 'message-body');
-  renderContent(message.fragment);
+  renderContent(message.fragment, settings.theme);
   body.append(message.fragment);
   section.append(heading, body);
   const notes = notesFor(message, meta);
@@ -206,7 +218,7 @@ async function render(meta, settings, turns, canvases, sources) {
   if (!list.childElementCount) toc.remove();
   for (const canvas of canvases) {
     const section = element('section', '', 'canvas-document');
-    renderContent(canvas.fragment);
+    renderContent(canvas.fragment, settings.theme);
     section.append(element('h2', canvas.title), canvas.fragment);
     main.append(section);
   }

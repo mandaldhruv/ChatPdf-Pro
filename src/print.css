@@ -86,6 +86,7 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
   --syntax-value: #000;
   --syntax-number: #000;
 }
+.export-document[data-theme="saver"] img { filter: grayscale(1); }
 .export-document :is(h1, h2, h3, h4, h5, h6) { line-height: 1.24; break-after: avoid; }
 .export-document h1 { margin: 0 0 .6em; font: 600 2.82em/1.08 var(--display-font); letter-spacing: -.026em; }
 .export-document h2 { font-size: 1.37em; margin: 1.2em 0 .6em; }
@@ -96,7 +97,7 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
 .export-document a { color: var(--link); text-underline-offset: .16em; }
 .export-document a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .cover { padding: 13vh 0 3em; }
-.cover h1 { max-width: 18ch; }
+.cover h1 { max-width: 23ch; text-wrap: balance; }
 .cover h1::before { content: ""; display: block; width: 1.15em; height: .09em; margin-bottom: .55em; background: var(--accent); }
 .cover dl { max-width: 55ch; margin-top: 3em; }
 .cover dl div { display: grid; grid-template-columns: minmax(9.5em, 25%) 1fr; gap: .8em; border-top: 1px solid var(--line); padding: .68em 0; }

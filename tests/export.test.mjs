@@ -203,6 +203,12 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await options.close();
 
     await worker.evaluate(() => chrome.storage.sync.set({theme: 'saver', hideUser: true, cover: false, toc: false}));
+    const paperSaver = await openPreview(() => chat.locator('#chatpdf-export-button').click());
+    assert.equal(await paperSaver.locator('img').first().evaluate(node => getComputedStyle(node).filter), 'grayscale(1)');
+    const fill = await paperSaver.locator('svg[aria-label="Garden cross section"] path[fill]').first()
+      .evaluate(node => getComputedStyle(node).fill);
+    assert.match(fill, /color\(srgb ([\d.]+) \1 \1\)/);
+    await paperSaver.close();
     await chat.goto('https://chatgpt.com/c/long');
     const long = await openPreview(() => chat.locator('#chatpdf-export-button').click());
     assert.equal(await long.locator('.message').count(), 260);
