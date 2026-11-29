@@ -1,6 +1,7 @@
 // ChatGPT DOM contracts live here. Prefer semantic attributes over CSS classes.
 globalThis.chatPdfSelectors = Object.freeze({
   primary: ['[data-message-author-role="user"]', '[data-message-author-role="assistant"]'],
+  hiddenTurn: ['[hidden]', '[inert]'],
   turn: ['[data-testid^="conversation-turn-"]', 'main [data-turn-id]', 'main [data-turn]', 'main article'],
   user: ['[data-turn="user"]', '[data-author="user"]', '[data-role="user"]', '[data-testid="user-message"]', '.user-message'],
   assistant: ['[data-turn="assistant"]', '[data-author="assistant"]', '[data-role="assistant"]', '[data-testid="assistant-message"]', '.assistant-message'],
@@ -20,8 +21,11 @@ globalThis.chatPdfSelectors = Object.freeze({
   ],
   codeLabel: ['[data-language]', '[data-testid="code-block-language"]', 'pre > div:first-child'],
   math: ['.katex-display', '.katex', 'math', 'annotation[encoding="application/x-tex"]'],
+  tex: ['annotation[encoding="application/x-tex"]'],
+  displayMath: ['.katex-display', 'math[display="block"]'],
   media: ['img', 'svg', 'canvas'],
   mediaButton: 'button',
+  imageAlt: ['img[alt]'],
   attachment: [
     '[data-testid*="attachment"]', '[data-testid*="file-pill"]', '[data-file-name]',
     '[data-testid*="canvas-card"]', '[data-testid*="canvas-preview"]', 'a[download]'

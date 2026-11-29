@@ -24,14 +24,15 @@
   }
 
   function entries() {
-    const primary = all(document, s.primary).filter(node => !node.closest('[hidden], [inert]'));
+    const hidden = s.hiddenTurn.join(',');
+    const primary = all(document, s.primary).filter(node => !node.closest(hidden));
     const discovered = primary.map(node => {
       const role = node.getAttribute('data-message-author-role');
       return {node, role, turn: node.closest(s.turn.join(',')) || node};
     });
     const represented = new Set(discovered.map(entry => entry.turn));
     for (const turn of all(document, s.turn)) {
-      if (represented.has(turn) || first(turn, s.primary) || turn.closest('[hidden], [inert]')) continue;
+      if (represented.has(turn) || first(turn, s.primary) || turn.closest(hidden)) continue;
       const role = roleOf(turn);
       if (role) {
         const node = first(turn, s[role]) || first(turn, s.body) || turn;
@@ -72,7 +73,7 @@
       const link = node.localName === 'a' ? node : first(node, s.documentLink);
       const name = clean(node.getAttribute('data-file-name') || link?.getAttribute('download')
         || node.getAttribute('title') || node.getAttribute('aria-label') || node.textContent
-        || first(node, ['img[alt]'])?.alt).slice(0, 250);
+        || first(node, s.imageAlt)?.alt).slice(0, 250);
       if (name) found.set(name, {name, url: safe.linkUrl(link?.getAttribute('href'), location.href)});
     }
     return [...found.values()];
@@ -96,12 +97,10 @@
   function mathSources(clone) {
     for (const node of all(clone, s.math)) {
       if (!clone.contains(node)) continue;
-      const annotation = node.localName === 'annotation' ? node
-        : node.querySelector('annotation[encoding="application/x-tex"]');
+      const annotation = matches(node, s.tex) ? node : first(node, s.tex);
       const tex = annotation?.textContent.trim();
       if (!tex) continue;
-      const display = node.classList.contains('katex-display')
-        || node.getAttribute('display') === 'block' || Boolean(node.closest('.katex-display, math[display="block"]'));
+      const display = Boolean(node.closest(s.displayMath.join(',')));
       const replacement = document.createElement(display ? 'div' : 'span');
       replacement.dataset.cpdfTex = tex;
       if (display) replacement.dataset.cpdfDisplay = 'true';

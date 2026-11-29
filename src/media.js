@@ -74,7 +74,7 @@
         }
       }
       const pending = source.startsWith('blob:') ? readImage(source, false).catch(() => '') : null;
-      const fallback = original.closest('a[href]')?.getAttribute('href');
+      const fallback = original.closest(s.documentLink.join(','))?.getAttribute('href');
       const needsRefresh = original.localName === 'img' && (!source ||
         (original.loading === 'lazy' && !original.complete) ||
         (Boolean(original.getAttribute('data-src')) && !original.currentSrc));

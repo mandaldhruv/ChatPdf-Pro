@@ -1,0 +1,238 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {existsSync} from 'node:fs';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {resolve, sep} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {Resvg} from '@resvg/resvg-js';
+import {sharedChat, virtualChat, fence} from './fixtures.mjs';
+import {chatUrl, normalizeSettings} from '../src/common.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const dist = resolve(root, 'dist');
+const results = resolve(root, 'test-results');
+const workspaceBrowser = resolve(root, '.browser-cache');
+if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(workspaceBrowser)) {
+  process.env.PLAYWRIGHT_BROWSERS_PATH = workspaceBrowser;
+}
+const {chromium} = await import('playwright');
+
+test('supported routes and setting validation', () => {
+  assert.equal(chatUrl('https://chatgpt.com/share/example/?utm_source=test#x'), 'https://chatgpt.com/share/example');
+  assert.equal(chatUrl('https://chat.openai.com/c/example'), 'https://chat.openai.com/c/example');
+  assert.equal(chatUrl('https://not-chatgpt.com/c/example'), '');
+  assert.equal(chatUrl('https://chatgpt.com/'), '');
+  assert.equal(chatUrl('https://chatgpt.com/c/example/edit'), '');
+  assert.equal(normalizeSettings({fontSize: 40, paper: 'USA', theme: 'saver'}).fontSize, 11);
+  assert.equal(normalizeSettings({theme: 'saver'}).theme, 'saver');
+});
+
+test('unpacked Chrome extension exports shared, selected, and virtualized chats', {timeout: 140_000}, async () => {
+  await mkdir(results, {recursive: true});
+  const profile = await mkdtemp(resolve(results, 'profile-'));
+  let context;
+  try {
+    context = await chromium.launchPersistentContext(profile, {
+      channel: 'chromium', headless: true, viewport: {width: 1280, height: 800},
+      acceptDownloads: true,
+      args: ['--disable-extensions-except=' + dist, '--load-extension=' + dist]
+    });
+    await context.addInitScript(() => {
+      if (location.protocol === 'chrome-extension:' && location.pathname === '/print.html') {
+        window.print = () => { window.printInvoked = true; };
+      }
+    });
+    const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
+    const origin = new URL(worker.url()).origin === 'null'
+      ? worker.url().split('/').slice(0, 3).join('/') : new URL(worker.url()).origin;
+    const png = new Resvg('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="120" viewBox="0 0 320 120">'
+      + '<rect width="320" height="120" rx="12" fill="#edf3ff"/>'
+      + '<rect x="21" y="20" width="82" height="59" rx="5" fill="#9aaccb"/>'
+      + '<path d="M105 50h78q19 0 19 19v9" stroke="#2749bd" stroke-width="4" stroke-dasharray="7 5" fill="none"/>'
+      + '<ellipse cx="238" cy="79" rx="56" ry="19" fill="#588464"/>'
+      + '<text x="24" y="105" fill="#172540" font-family="Segoe UI, sans-serif" font-size="14">Roof and runoff route</text></svg>')
+      .render().asPng();
+    let imageRequests = 0;
+    await context.route('https://chatgpt.com/**', route => {
+      const url = route.request().url();
+      if (url.endsWith('.png')) {
+        imageRequests++;
+        return route.fulfill({contentType: 'image/png', body: png});
+      }
+      if (url.endsWith('.svg')) {
+        return route.fulfill({contentType: 'image/svg+xml', body:
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 20" width="80" height="20"><path fill="#2749bd" d="M0 0h30v20H0z"/></svg>'});
+      }
+      const body = url.includes('/c/long') ? virtualChat : url.includes('/share/store-fixture')
+        ? sharedChat.replace(/<img src="https:\/\/images\.example\.test[^>]+>/, '') : sharedChat;
+      return route.fulfill({contentType: 'text/html;charset=utf-8', body});
+    });
+    const externalRequests = [];
+    await context.route('https://images.example.test/**', route => {
+      externalRequests.push(route.request().headers());
+      return route.fulfill({contentType: 'image/png', body: png, headers: {'access-control-allow-origin': '*'}});
+    });
+    await worker.evaluate(() => chrome.storage.sync.set({floating: true, timestamps: true}));
+    const chat = context.pages()[0];
+    await chat.goto('https://chatgpt.com/share/garden-fixture');
+    await chat.locator('#chatpdf-export-button').waitFor();
+    const pageImageRequests = externalRequests.length;
+    assert.equal(await worker.evaluate(async () => (await chrome.commands.getAll()).some(command =>
+      command.name === 'export-pdf')), true);
+    const openPreview = async action => {
+      const pending = context.waitForEvent('page', {timeout: 100_000});
+      await action();
+      const preview = await pending;
+      await preview.waitForURL('**/print.html#*');
+      await preview.locator('#print:enabled').waitFor({timeout: 35_000});
+      return preview;
+    };
+    const preview = await openPreview(() => chat.locator('#chatpdf-export-button').click());
+    assert.equal(await preview.title(), 'Making a neighborhood rain garden');
+    assert.equal(await preview.locator('.message').count(), 4);
+    assert.equal(await preview.locator('.toc a').count(), 2);
+    assert.equal(await preview.locator('a[href="#message-1"]').count(), 1);
+    assert.equal(await preview.locator('.message time').count(), 1);
+    assert.equal(await preview.locator('.katex').count(), 1);
+    assert.equal(await preview.locator('.hljs-built_in').first().textContent(), 'print');
+    assert.equal(await preview.locator('.message table thead').count(), 1);
+    assert.equal(await preview.locator('a[href^="#cpdf-note-"]').count(), 1);
+    assert.match(await preview.locator('.message-notes').first().textContent(), /site-notes\.pdf/);
+    assert.match(await preview.locator('.message-notes').nth(1).textContent(), /Footnote on/);
+    assert.match(await preview.locator('.canvas-document').textContent(), /Confirm the overflow route/);
+    assert.equal(await preview.locator('svg[aria-label="Linked SVG chart"] path[fill="#2749bd"]').count(), 1);
+    assert.equal(await preview.locator('svg[aria-label="Garden cross section"] g[clip-path^="url(#cpdf-svg-"]').count(), 1);
+    assert.equal(await preview.locator('img[src^="data:image/png;base64,"]').count(), 3);
+    assert.equal(imageRequests >= 4, true);
+    assert.equal(externalRequests.length, pageImageRequests, 'export does not fetch external images without permission');
+    assert.match(await preview.locator('#status').textContent(), /1 image was unavailable/);
+    await preview.waitForFunction(() => window.printInvoked === true);
+    const pdf = await preview.pdf({path: resolve(results, 'garden-a4.pdf'), preferCSSPageSize: true,
+      printBackground: true, tagged: true, outline: true});
+    const a4 = pdf.toString('latin1').match(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/);
+    assert.ok(a4 && Math.abs(Number(a4[1]) - 595.28) < 1 && Math.abs(Number(a4[2]) - 841.89) < 1);
+    assert.match(pdf.toString('latin1'), /\/Outlines/);
+    assert.match(pdf.toString('latin1'), /\/StructTreeRoot/);
+    assert.match(pdf.toString('latin1'), /\/Subtype \/Link/);
+    await preview.close();
+
+    await chat.goto('https://chatgpt.com/share/store-fixture');
+    const storePreview = await openPreview(() => chat.locator('#chatpdf-export-button').click());
+    await storePreview.locator('.message.user').first().evaluate(node => window.scrollTo(0, node.offsetTop - 74));
+    await storePreview.screenshot({path: resolve(results, 'preview-light-1280x800.png')});
+    await storePreview.close();
+    await chat.goto('https://chatgpt.com/share/garden-fixture');
+
+    // Open the action page as a normal extension tab. Its controls still use the real extension APIs.
+    await chat.bringToFront();
+    const popup = await context.newPage();
+    await popup.addInitScript(() => {
+      const query = chrome.tabs?.query;
+      if (query) chrome.tabs.query = () => query.call(chrome.tabs, {url: 'https://chatgpt.com/share/*'});
+    });
+    await popup.goto(origin + '/popup.html');
+    await popup.locator('#pdf:enabled').waitFor();
+    await popup.setViewportSize({width: 384, height: 435});
+    await popup.screenshot({path: resolve(results, 'popup-light.png')});
+    await popup.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+    await popup.screenshot({path: resolve(results, 'popup-dark.png')});
+    assert.equal(await popup.locator('body').evaluate(node => getComputedStyle(node).colorScheme), 'dark');
+    await popup.setViewportSize({width: 320, height: 600});
+    assert.equal(await popup.evaluate(() => document.documentElement.scrollWidth), 320);
+    await popup.locator('#selection summary').click();
+    await popup.locator('#messages input').first().waitFor();
+    assert.equal(await popup.locator('#messages input').count(), 4);
+    await popup.locator('#select-none').click();
+    assert.equal(await popup.locator('#pdf').isDisabled(), true);
+    await popup.locator('#messages input').nth(1).check();
+
+    const downloadFor = async (format, syntax) => {
+      const pending = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Download timed out.')), 35_000);
+        context.once('page', page => page.once('download', download => {
+          clearTimeout(timer);
+          resolve(download);
+        }));
+      });
+      const tab = await openPreview(() => popup.locator('[data-format="' + format + '"]').click());
+      const download = await pending;
+      assert.equal(download.suggestedFilename().endsWith('.' + format), true);
+      assert.equal(await tab.locator('.message').count(), 1);
+      const path = resolve(results, 'garden-selected.' + format);
+      await download.saveAs(path);
+      const contents = await readFile(path, 'utf8');
+      await syntax(contents, path);
+      await tab.close();
+    };
+
+    await downloadFor('md', contents => {
+      assert.match(contents, new RegExp(fence + 'python'));
+      assert.match(contents, /V = A \\times d/);
+      assert.match(contents, /<table>/);
+      assert.match(contents, /## Sources & Links/);
+      assert.doesNotMatch(contents, /What should I check/);
+    });
+    await popup.locator('select[name="theme"]').selectOption('dark');
+    await popup.locator('select[name="paper"]').selectOption('Letter');
+    await downloadFor('html', async (contents, path) => {
+      assert.match(contents, /data:font\/woff2;base64,/);
+      assert.match(contents, /data-theme="dark"/);
+      assert.doesNotMatch(contents, /<script|chrome-extension:\/\//);
+      const offline = await context.newPage();
+      await offline.goto(pathToFileURL(path).href);
+      await offline.evaluate(() => document.fonts.ready);
+      assert.equal(await offline.locator('.katex').count(), 1);
+      const letter = await offline.pdf({path: resolve(results, 'garden-letter-dark.pdf'), preferCSSPageSize: true});
+      assert.match(letter.toString('latin1'), /\/MediaBox \[0 0 612 792\]/);
+      await offline.close();
+    });
+    await popup.close();
+
+    const options = await context.newPage();
+    await options.goto(origin + '/options.html');
+    assert.equal(await options.locator('select[name="paper"]').inputValue(), 'Letter');
+    assert.equal(await options.locator('#theme-preview').getAttribute('data-theme'), 'dark');
+    await options.locator('select[name="fontFamily"]').selectOption('serif');
+    await options.waitForFunction(() => document.getElementById('status').textContent === 'Settings saved.');
+    assert.equal(await options.locator('#theme-preview').getAttribute('data-font'), 'serif');
+    await options.locator('[name="hideUser"]').check();
+    await options.locator('#preview-user').waitFor({state: 'hidden'});
+    await options.locator('[name="hideUser"]').uncheck();
+    await options.locator('#preview-user').waitFor();
+    await options.screenshot({path: resolve(results, 'options-1280x800.png')});
+    await options.close();
+
+    await worker.evaluate(() => chrome.storage.sync.set({theme: 'saver', hideUser: true, cover: false, toc: false}));
+    await chat.goto('https://chatgpt.com/c/long');
+    const long = await openPreview(() => chat.locator('#chatpdf-export-button').click());
+    assert.equal(await long.locator('.message').count(), 260);
+    assert.match(await long.locator('.message').first().textContent(), /Fixture message 2$/);
+    assert.match(await long.locator('.message').last().textContent(), /Fixture message 520$/);
+    assert.equal(await long.locator('.export-document').getAttribute('data-theme'), 'saver');
+    assert.equal(await long.locator('.export-document').getAttribute('data-font'), 'serif');
+    assert.equal(await long.locator('.cover, .toc').count(), 0);
+    assert.equal(await chat.locator('main').evaluate(node => node.scrollTop), 19550);
+
+    const roundTrip = await long.evaluate(async () => {
+      const {readExport, saveExport, deleteExport} = await import(chrome.runtime.getURL('store.js'));
+      const id = 'spill-check';
+      const sample = new Uint8Array(8 * 1024 * 1024);
+      for (let offset = 0; offset < sample.length; offset += 65536) {
+        crypto.getRandomValues(sample.subarray(offset, offset + 65536));
+      }
+      const payload = sample.toBase64();
+      await saveExport(id, JSON.stringify({payload}), {}, 'pdf');
+      const key = 'export:' + id;
+      const record = (await chrome.storage.session.get(key))[key];
+      const {conversation} = await readExport(id);
+      await deleteExport(id);
+      return {encrypted: Boolean(record.secret && !record.data), equal: conversation.payload === payload};
+    });
+    assert.deepEqual(roundTrip, {encrypted: true, equal: true});
+    await long.close();
+    await writeFile(resolve(results, 'browser-verified.txt'), 'Chrome integration checks passed.\n');
+  } finally {
+    await context?.close();
+    if (profile.startsWith(results + sep)) await rm(profile, {force: true, recursive: true, maxRetries: 4});
+  }
+});
