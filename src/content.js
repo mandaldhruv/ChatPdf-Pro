@@ -1,0 +1,359 @@
+(() => {
+  if (globalThis.chatPdfCaptureInstalled) return;
+  globalThis.chatPdfCaptureInstalled = true;
+
+  const s = globalThis.chatPdfSelectors;
+  const safe = globalThis.chatPdfSafe;
+  const all = (root, list) => [...root.querySelectorAll(list.join(','))];
+  const first = (root, list) => list.map(selector => root.querySelector(selector)).find(Boolean);
+  const matches = (node, list) => node.matches(list.join(','));
+  const clean = value => (value || '').replace(/\s+/g, ' ').trim();
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const snapshotDocument = document.implementation.createHTMLDocument();
+  let capturing = false;
+  let activeToken = '';
+
+  function roleOf(turn) {
+    if (matches(turn, s.user) || first(turn, s.user)) return 'user';
+    if (matches(turn, s.assistant) || first(turn, s.assistant)) return 'assistant';
+    const author = first(turn, s.author);
+    const label = clean(author?.getAttribute('data-author-name') || author?.textContent);
+    if (/^(?:you|user)(?: said)?\s*:?$/i.test(label)) return 'user';
+    if (/^(?:chatgpt|assistant)(?: said)?\s*:?$/i.test(label)) return 'assistant';
+    return '';
+  }
+
+  function entries() {
+    const primary = all(document, s.primary).filter(node => !node.closest('[hidden], [inert]'));
+    const discovered = primary.map(node => {
+      const role = node.getAttribute('data-message-author-role');
+      return {node, role, turn: node.closest(s.turn.join(',')) || node};
+    });
+    const represented = new Set(discovered.map(entry => entry.turn));
+    for (const turn of all(document, s.turn)) {
+      if (represented.has(turn) || first(turn, s.primary) || turn.closest('[hidden], [inert]')) continue;
+      const role = roleOf(turn);
+      if (role) {
+        const node = first(turn, s[role]) || first(turn, s.body) || turn;
+        discovered.push({node, role, turn});
+      }
+    }
+    const byNode = new Map(discovered.map(entry => [entry.node, entry]));
+    const wrappers = new Set();
+    for (const entry of discovered) {
+      for (let parent = entry.node.parentElement; parent; parent = parent.parentElement) {
+        if (byNode.get(parent)?.role === entry.role) wrappers.add(parent);
+      }
+    }
+    return discovered.filter(entry => !wrappers.has(entry.node)).sort((a, b) =>
+      a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  }
+
+  function timestamp(root) {
+    const node = matches(root, s.time) ? root : first(root, s.time);
+    const value = node?.getAttribute('datetime') || node?.getAttribute('data-timestamp')
+      || node?.getAttribute('data-created-at');
+    if (!value) return '';
+    const number = Number(value);
+    const date = new Date(Number.isFinite(number) ? number * (number < 1e12 ? 1000 : 1) : value);
+    return Number.isNaN(date.valueOf()) ? '' : date.toISOString();
+  }
+
+  function stableHash(string) {
+    let hash = 2166136261;
+    for (let i = 0; i < string.length; i++) hash = Math.imul(hash ^ string.charCodeAt(i), 16777619);
+    return (hash >>> 0).toString(36);
+  }
+
+  function attachmentList(root) {
+    const found = new Map();
+    for (const node of all(root, s.attachment)) {
+      if (node.querySelector(s.attachment.join(',')) && !node.hasAttribute('data-file-name')) continue;
+      const link = node.localName === 'a' ? node : first(node, s.documentLink);
+      const name = clean(node.getAttribute('data-file-name') || link?.getAttribute('download')
+        || node.getAttribute('title') || node.getAttribute('aria-label') || node.textContent
+        || first(node, ['img[alt]'])?.alt).slice(0, 250);
+      if (name) found.set(name, {name, url: safe.linkUrl(link?.getAttribute('href'), location.href)});
+    }
+    return [...found.values()];
+  }
+
+  function citations(root) {
+    const found = new Map();
+    for (const node of all(root, s.citations)) {
+      const link = matches(node, s.citationLink) ? node : first(node, s.citationLink);
+      const href = link?.getAttribute('href') || link?.getAttribute('data-href') || link?.getAttribute('data-url');
+      const name = clean(node.getAttribute('title') || node.getAttribute('aria-label') || node.textContent);
+      const resolved = safe.linkUrl(href, location.href);
+      const target = href?.startsWith('#') ? document.getElementById(href.slice(1)) : null;
+      const url = target ? '' : resolved;
+      const note = clean(target?.textContent);
+      if (name || url || note) found.set(url || note || name, {name: name || url || 'Footnote', url, note});
+    }
+    return [...found.values()];
+  }
+
+  function mathSources(clone) {
+    for (const node of all(clone, s.math)) {
+      if (!clone.contains(node)) continue;
+      const annotation = node.localName === 'annotation' ? node
+        : node.querySelector('annotation[encoding="application/x-tex"]');
+      const tex = annotation?.textContent.trim();
+      if (!tex) continue;
+      const display = node.classList.contains('katex-display')
+        || node.getAttribute('display') === 'block' || Boolean(node.closest('.katex-display, math[display="block"]'));
+      const replacement = document.createElement(display ? 'div' : 'span');
+      replacement.dataset.cpdfTex = tex;
+      if (display) replacement.dataset.cpdfDisplay = 'true';
+      replacement.textContent = tex;
+      node.replaceWith(replacement);
+    }
+  }
+
+  function cleanCode(clone) {
+    for (const pre of clone.querySelectorAll('pre')) {
+      const code = pre.querySelector('code');
+      const label = first(pre, s.codeLabel);
+      const language = code?.getAttribute('data-language') || pre.getAttribute('data-language')
+        || code?.className.match(/(?:^|\s)(?:language|lang)-([\w#+.-]+)/i)?.[1]
+        || label?.getAttribute('data-language') || clean(label?.textContent);
+      const text = code?.textContent ?? pre.textContent;
+      const replacement = document.createElement('code');
+      replacement.textContent = text;
+      if (language && /^[\w#+./ -]{1,30}$/.test(language)) replacement.dataset.cpdfLanguage = language;
+      pre.replaceChildren(replacement);
+    }
+  }
+
+  function captureBody(node, key) {
+    // Copy into an inactive document so duplicating an image does not load its URL.
+    const clone = snapshotDocument.importNode(node, true);
+    const media = globalThis.chatPdfMedia.captureAssets(node, clone, stableHash(key));
+    mathSources(clone);
+    cleanCode(clone);
+    for (const unwanted of all(clone, s.omit)) unwanted.remove();
+    const localIds = new Map(all(clone, s.id).map(target => [target.id, target]));
+    let noteIndex = 0;
+    for (const link of all(clone, s.fragmentLink)) {
+      const id = link.getAttribute('href').slice(1);
+      const target = localIds.get(id);
+      if (!target) continue;
+      if (target.id === id) target.id = 'cpdf-note-' + stableHash(key) + '-' + noteIndex++;
+      link.setAttribute('href', '#' + target.id);
+    }
+    const sanitized = safe.sanitize(clone.innerHTML, location.href);
+    return {fragment: sanitized, media};
+  }
+
+  function observeChange(root, timeout) {
+    return new Promise(resolve => {
+      const observer = new MutationObserver(records => {
+        if (records.some(record => record.type === 'childList' || record.type === 'characterData'
+            || ['src', 'data-src', 'aria-busy'].includes(record.attributeName))) finish(true);
+      });
+      const timer = setTimeout(() => finish(false), timeout);
+      function finish(changed) {
+        observer.disconnect();
+        clearTimeout(timer);
+        resolve(changed);
+      }
+      observer.observe(root, {subtree: true, childList: true, characterData: true, attributes: true});
+    });
+  }
+
+  function scroller(node) {
+    for (let parent = node?.parentElement; parent; parent = parent.parentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY) &&
+          parent.scrollHeight > parent.clientHeight + 4) return parent;
+    }
+    return s.scroll.flatMap(selector => [...document.querySelectorAll(selector)])
+      .find(element => element.scrollHeight > element.clientHeight + 4 &&
+        /(auto|scroll)/.test(getComputedStyle(element).overflowY)) || document.scrollingElement;
+  }
+
+  function metadata(url) {
+    const titles = s.title.map(selector => {
+      const node = document.querySelector(selector);
+      return node?.getAttribute('content') || node?.textContent;
+    });
+    const title = [...titles, document.title].map(value =>
+      clean(value).replace(/^ChatGPT\s+[-–—|]\s+|\s+[-–—|]\s+ChatGPT$/i, '')
+    ).find(value => value && !/^ChatGPT$/i.test(value));
+    return {url, title: title?.slice(0, 250) || 'ChatGPT conversation'};
+  }
+
+  function progress(text) {
+    chrome.runtime.sendMessage({kind: 'capture-progress', token: activeToken, text}).catch(() => {});
+  }
+
+  async function scan(url, listOnly, selected) {
+    let initial = entries();
+    for (let attempts = 0; !initial.length && attempts < 5; attempts++) {
+      await observeChange(document.body, 650);
+      initial = entries();
+    }
+    if (!initial.length) throw new Error('No chat messages found. Let the conversation load, then try again.');
+    const records = new Map();
+    const ordered = [];
+    const root = scroller(initial[0].turn);
+    const originalTop = root.scrollTop;
+    const originalHeight = root.scrollHeight;
+    const startedAtBottom = originalHeight - root.clientHeight - originalTop < 24;
+    const scroll = top => root.scrollTo({top, behavior: 'instant'});
+    const stillHere = () => {
+      if (location.origin + location.pathname.replace(/\/$/, '') !== url) {
+        throw new Error('The conversation changed during export. Open the intended chat and try again.');
+      }
+    };
+    let model = '';
+
+    async function collect(rows, direction = 1) {
+      const keys = [];
+      const repetitions = new Map();
+      let snapshots = 0;
+      for (const {node, role, turn} of rows) {
+        const snippet = clean(node.textContent).slice(0, 110);
+        const turnKey = turn.getAttribute('data-turn-id') || turn.getAttribute('data-testid');
+        const id = node.getAttribute('data-message-id') || turn.getAttribute('data-message-id');
+        const signature = role + ':' + (id || turnKey || stableHash(clean(node.textContent)));
+        const seen = repetitions.get(signature) || 0;
+        repetitions.set(signature, seen + 1);
+        const key = signature + (seen ? ':' + seen : '');
+        keys.push(key);
+        model = node.getAttribute('data-message-model-slug') || turn.getAttribute('data-model-slug') || model;
+        const previous = records.get(key);
+        const rank = Number(turn.getAttribute('data-message-index') ?? turnKey?.match(/conversation-turn-(\d+)$/)?.[1] ?? NaN);
+        const message = {key, role, snippet, timestamp: timestamp(node) || timestamp(turn), rank};
+        if (!listOnly && (!selected || selected.has(key))) {
+          // Refresh rendered messages after lazy media swaps in. Preserve prior pixels for virtualized turns.
+          if (previous && previous.text === node.textContent && !previous.needsMedia) continue;
+          const captured = captureBody(node, key);
+          message.capture = captured;
+          message.attachments = attachmentList(turn);
+          message.citations = citations(turn);
+          message.text = node.textContent;
+          message.needsMedia = captured.media.some(image => image.needsRefresh);
+          if (++snapshots % 28 === 0) await delay(0);
+        }
+        records.set(key, message);
+      }
+      let cursor = direction < 0 ? 0 : ordered.length;
+      let missing = [];
+      for (const key of keys) {
+        const index = ordered.indexOf(key);
+        if (index < 0) {
+          missing.push(key);
+          continue;
+        }
+        if (missing.length) ordered.splice(index, 0, ...missing);
+        cursor = index + missing.length + 1;
+        missing = [];
+      }
+      if (missing.length) ordered.splice(cursor, 0, ...missing);
+    }
+
+    await collect(initial);
+    const deadline = performance.now() + 95_000;
+    let settled = 0;
+    let lastProgress = 0;
+    try {
+      for (const direction of [-1, 1]) {
+        settled = 0;
+        while (settled < 3 && performance.now() < deadline) {
+          stillHere();
+          const before = root.scrollTop;
+          const height = root.scrollHeight;
+          const count = records.size;
+          const step = Math.max(240, root.clientHeight * .8);
+          scroll(before + direction * step);
+          await delay(24);
+          const atEdge = direction < 0 ? root.scrollTop <= 2
+            : root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+          if (atEdge) {
+            const more = first(document, s.more);
+            if (more && !more.disabled && more.getClientRects().length) more.click();
+            await observeChange(document.body, 320);
+          }
+          await collect(entries(), direction);
+          const unchanged = count === records.size && Math.abs(root.scrollTop - before) < 2
+            && root.scrollHeight === height;
+          settled = atEdge && unchanged ? settled + 1 : 0;
+          if (performance.now() - lastProgress > 800) {
+            progress('Found ' + records.size + ' messages…');
+            lastProgress = performance.now();
+          }
+        }
+        if (settled < 3) throw new Error('The conversation kept loading. Wait for it to settle, then try the export again.');
+      }
+      for (let attempt = 0; first(document, s.busy) && attempt < 8; attempt++) {
+        await observeChange(document.body, 250);
+        await collect(entries());
+        await delay(150);
+      }
+      stillHere();
+    } finally {
+      if (location.origin + location.pathname.replace(/\/$/, '') === url && root.isConnected) {
+        scroll(startedAtBottom ? root.scrollHeight : originalTop);
+      }
+    }
+    const items = ordered.map(key => records.get(key));
+    if (items.every(item => Number.isFinite(item.rank)) &&
+        new Set(items.map(item => item.rank)).size === items.length) items.sort((a, b) => a.rank - b.rank);
+    const modelNode = first(document, s.model);
+    model ||= modelNode?.getAttribute('data-message-model-slug') || modelNode?.getAttribute('data-model-slug')
+      || clean(modelNode?.textContent).slice(0, 100);
+    const now = new Date().toISOString();
+    const times = items.map(item => item.timestamp).filter(Boolean).sort();
+    return {meta: {...metadata(url), model, date: times[0] || now, dateKind: times.length ? 'Conversation date' : 'Exported', exportedAt: now}, items};
+  }
+
+  async function capture(request) {
+    const selected = Array.isArray(request.selected) ? new Set(request.selected) : null;
+    const {meta, items} = await scan(request.url, request.listOnly, selected);
+    if (request.listOnly) {
+      return {meta, items: items.map(({key, role, snippet}) => ({key, role, snippet}))};
+    }
+    const chosen = items.filter(item => item.capture && (!request.hideUser || item.role !== 'user'));
+    if (!chosen.length) throw new Error('No messages match your selection. Choose at least one message to export.');
+    if (selected && [...selected].some(key => !items.some(item => item.key === key))) {
+      throw new Error('Some selected messages changed. Reopen message selection and try again.');
+    }
+    const editor = first(document, s.canvasDocument);
+    const canvas = editor ? [{
+      title: clean(first(document, s.canvasTitle)?.textContent) || 'Open canvas',
+      capture: captureBody(editor, 'canvas')
+    }] : [];
+    const {messages, unavailable} = await globalThis.chatPdfMedia.materialize(
+      [...chosen, ...canvas], request.external, request.token, progress
+    );
+    return {meta, messages: messages.slice(0, chosen.length), unavailable,
+      documents: canvas.map(({title}, i) => ({title, html: messages[chosen.length + i].html}))};
+  }
+
+  async function transfer(request) {
+    const result = await capture(request);
+    if (request.listOnly) return result;
+    const json = JSON.stringify(result);
+    const step = 256 * 1024;
+    for (let start = 0; start < json.length; start += step) {
+      const reply = await chrome.runtime.sendMessage({
+        kind: 'capture-chunk', token: request.token, chunk: json.slice(start, start + step)
+      });
+      if (!reply?.ok) throw new Error('The export session ended. Start a new export.');
+    }
+    return {complete: true};
+  }
+
+  chrome.runtime.onMessage.addListener((request, sender, respond) => {
+    if (request?.kind !== 'capture-chat' || sender.id !== chrome.runtime.id) return;
+    if (capturing) {
+      respond({error: 'An export is already running for this chat.'});
+      return;
+    }
+    capturing = true;
+    activeToken = request.token;
+    transfer(request).then(result => respond({result}), error => respond({error: error.message}))
+      .finally(() => { capturing = false; activeToken = ''; });
+    return true;
+  });
+})();
