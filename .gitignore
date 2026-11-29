@@ -1,0 +1,12 @@
+node_modules/
+.npm-cache/
+.browser-cache/
+dist/
+release/
+test-results/
+.env
+.env.*
+*.pem
+*.key
+*.crx
+*.log
