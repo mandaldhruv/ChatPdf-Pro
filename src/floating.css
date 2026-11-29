@@ -1,0 +1,19 @@
+#chatpdf-export-button,
+#chatpdf-notice {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 2147483645;
+  right: 18px;
+  bottom: 110px;
+  border: 1px solid #4969da;
+  border-radius: 8px;
+  background: #2544b8;
+  color: white;
+  padding: 10px 15px;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  box-shadow: 0 3px 12px #13204740;
+}
+#chatpdf-export-button { cursor: pointer; }
+#chatpdf-export-button:disabled { cursor: progress; }
+#chatpdf-export-button:focus-visible { outline: 3px solid #94b4ff; outline-offset: 3px; }
+#chatpdf-notice { bottom: 165px; max-width: min(330px, calc(100vw - 36px)); }
