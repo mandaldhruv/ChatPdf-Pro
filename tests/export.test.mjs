@@ -5,7 +5,7 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {Resvg} from '@resvg/resvg-js';
-import {sharedChat, virtualChat, fence} from './fixtures.mjs';
+import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, fence} from './fixtures.mjs';
 import {chatUrl, normalizeSettings} from '../src/common.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -63,8 +63,14 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
         return route.fulfill({contentType: 'image/svg+xml', body:
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 20" width="80" height="20"><path fill="#2749bd" d="M0 0h30v20H0z"/></svg>'});
       }
-      const body = url.includes('/c/long') ? virtualChat : url.includes('/share/store-fixture')
-        ? sharedChat.replace(/<img src="https:\/\/images\.example\.test[^>]+>/, '') : sharedChat;
+      const kind = new URL(url).pathname.split('/').at(-1);
+      const fixture = {
+        long: virtualChat,
+        'modern-transcript': modernSharedChat,
+        'modern-keyed': modernKeyedChat,
+        'store-fixture': sharedChat.replace(/<img src="https:\/\/images\.example\.test[^>]+>/, '')
+      };
+      const body = fixture[kind] || sharedChat;
       return route.fulfill({contentType: 'text/html;charset=utf-8', body});
     });
     const externalRequests = [];
@@ -132,13 +138,17 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     });
     await popup.goto(origin + '/popup.html');
     await popup.locator('#pdf:enabled').waitFor();
-    await popup.setViewportSize({width: 384, height: 435});
+    await popup.setViewportSize({width: 456, height: 520});
     await popup.screenshot({path: resolve(results, 'popup-light.png')});
     await popup.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
     await popup.screenshot({path: resolve(results, 'popup-dark.png')});
     assert.equal(await popup.locator('body').evaluate(node => getComputedStyle(node).colorScheme), 'dark');
-    await popup.setViewportSize({width: 320, height: 600});
-    assert.equal(await popup.evaluate(() => document.documentElement.scrollWidth), 320);
+    await popup.setViewportSize({width: 260, height: 680});
+    assert.equal(await popup.evaluate(() => document.documentElement.scrollWidth), 260);
+    const narrowSelects = await popup.locator('.settings-grid select').evaluateAll(elements =>
+      elements.map(node => ({width: node.offsetWidth, height: node.offsetHeight, top: node.offsetTop})));
+    assert.equal(new Set(narrowSelects.map(select => select.top)).size, 3);
+    assert.ok(narrowSelects.every(select => select.width >= 119 && select.height >= 42));
     await popup.locator('#selection summary').click();
     await popup.locator('#messages input').first().waitFor();
     assert.equal(await popup.locator('#messages input').count(), 4);
@@ -202,6 +212,21 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await options.screenshot({path: resolve(results, 'options-1280x800.png')});
     await options.close();
 
+    for (const [path, count] of [['share/modern-transcript', 2], ['share/modern-keyed', 4]]) {
+      await chat.goto('https://chatgpt.com/' + path);
+      const modern = await openPreview(() => chat.locator('#chatpdf-export-button').click());
+      assert.equal(await modern.locator('.message').count(), count);
+      const bodies = await modern.locator('.message-body').allTextContents();
+      if (count === 2) {
+        assert.equal(await modern.title(), 'Modern shared chat');
+        assert.deepEqual(bodies, ['Explain this chart.', 'The chart shows two branches.']);
+      } else {
+        assert.deepEqual(bodies, ['Draw a tree.', 'Here is a tree.', 'Label the branches.', 'Left and right.']);
+        assert.equal(await modern.locator('svg[aria-label="Tree diagram"] path').count(), 1);
+      }
+      await modern.close();
+    }
+    await chat.goto('https://chatgpt.com/share/garden-fixture');
     await worker.evaluate(() => chrome.storage.sync.set({theme: 'saver', hideUser: true, cover: false, toc: false}));
     const paperSaver = await openPreview(() => chat.locator('#chatpdf-export-button').click());
     assert.equal(await paperSaver.locator('img').first().evaluate(node => getComputedStyle(node).filter), 'grayscale(1)');

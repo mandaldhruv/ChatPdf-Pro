@@ -83,4 +83,25 @@ visible();
 root.addEventListener('scroll', visible);
 </script></body></html>`;
 
+export const modernSharedChat = '<!doctype html><title>Modern shared chat</title>'
+  + '<meta property="og:title" content="Check out this chat">'
+  + '<main><ol data-conversation-transcript aria-label="Conversation">'
+  + '<li id="prompt-list" data-message-role="user"><h4 data-message-attribution>You said:</h4>'
+  + '<button data-user-message-bubble><p data-user-message-copy>Explain this chart.</p></button>'
+  + '<div data-message-actions>Prompt UI</div></li>'
+  + '<li id="answer-list" data-message-role="assistant"><h4 data-message-attribution>ChatGPT said:</h4>'
+  + '<div data-assistant-markdown><p>The chart shows two branches.</p></div>'
+  + '<div data-message-content-controls>Response UI</div></li></ol></main>';
+
+export const modernKeyedChat = '<!doctype html><title>Modern keyed chat</title><main>'
+  + '<div data-turn-key="pair-1"><div data-chatgpt-search-unit-key="part-1:user">'
+  + '<div data-user-message-bubble><p>Draw a tree.</p></div></div>'
+  + '<div data-chatgpt-search-unit-key="part-1:assistant"><h4 data-conversation-role="assistant">ChatGPT said:</h4>'
+  + '<div data-chatgpt-search-message-ids="answer-1"><div data-markdown-text-style><p>Here is a tree.</p>'
+  + '<svg viewBox="0 0 90 60" width="90" height="60" aria-label="Tree diagram"><path d="M45 10 L10 45 M45 10 L80 45" stroke="#263b90"/></svg>'
+  + '</div></div></div></div>'
+  + '<div data-turn-key="pair-2"><div data-user-message-bubble><p>Label the branches.</p></div>'
+  + '<div data-markdown-text-style><div data-assistant-markdown><p>Left and right.</p></div></div></div>'
+  + '</main>';
+
 export {fence};

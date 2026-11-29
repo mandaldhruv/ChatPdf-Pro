@@ -25,18 +25,51 @@
 
   function entries() {
     const hidden = s.hiddenTurn.join(',');
-    const primary = all(document, s.primary).filter(node => !node.closest(hidden));
-    const discovered = primary.map(node => {
+    const modern = s.modern.join(',');
+    const discovered = [];
+    for (const node of all(document, s.modern)) {
+      if (node.closest(hidden) || node.parentElement?.closest(modern)) continue;
+      const key = node.getAttribute('data-chatgpt-search-unit-key');
+      const role = key?.split(':').at(-1) || node.getAttribute('data-message-role');
+      discovered.push({node, role, turn: node, id: key || node.id});
+    }
+    for (const node of all(document, s.primary)) {
+      if (node.closest(hidden) || node.closest(modern)) continue;
       const role = node.getAttribute('data-message-author-role');
-      return {node, role, turn: node.closest(s.turn.join(',')) || node};
-    });
+      discovered.push({node, role, turn: node.closest(s.turn.join(',')) || node});
+    }
     const represented = new Set(discovered.map(entry => entry.turn));
     for (const turn of all(document, s.turn)) {
-      if (represented.has(turn) || first(turn, s.primary) || turn.closest(hidden)) continue;
+      if (represented.has(turn) || first(turn, [...s.primary, ...s.modern]) ||
+          turn.closest(modern) || turn.closest(hidden)) continue;
       const role = roleOf(turn);
       if (role) {
         const node = first(turn, s[role]) || first(turn, s.body) || turn;
         discovered.push({node, role, turn});
+      }
+    }
+    const owned = [...s.primary, ...s.modern].join(',');
+    const covered = new Set(discovered.flatMap(({node, turn}) => [node, turn]));
+    const alreadyCaptured = node => {
+      for (let parent = node; parent; parent = parent.parentElement) {
+        if (covered.has(parent)) return true;
+      }
+      return false;
+    };
+    for (const scope of all(document, s.modernScope)) {
+      const fallback = Object.entries(s.modernBody).flatMap(([role, selectors]) =>
+        all(scope, selectors).filter(node => !node.closest(owned) && !node.closest(hidden)
+          && !alreadyCaptured(node) && !node.parentElement?.closest(selectors.join(',')))
+          .map(node => ({node, role, turn: node, id: scope.getAttribute('data-turn-key')}))
+      );
+      for (const entry of fallback) {
+        discovered.push(entry);
+        covered.add(entry.node);
+      }
+      for (const node of all(scope, s.unkeyedGallery)) {
+        if (node.closest(hidden) || node.closest(owned) || alreadyCaptured(node) || !first(node, s.gallery)) continue;
+        discovered.push({node, role: 'assistant', turn: node, id: node.getAttribute('data-chatgpt-search-message-ids')});
+        covered.add(node);
       }
     }
     const byNode = new Map(discovered.map(entry => [entry.node, entry]));
@@ -130,6 +163,7 @@
     const media = globalThis.chatPdfMedia.captureAssets(node, clone, stableHash(key));
     mathSources(clone);
     cleanCode(clone);
+    for (const button of all(clone, s.promptButton)) button.replaceWith(...button.childNodes);
     for (const unwanted of all(clone, s.omit)) unwanted.remove();
     const localIds = new Map(all(clone, s.id).map(target => [target.id, target]));
     let noteIndex = 0;
@@ -177,7 +211,7 @@
     });
     const title = [...titles, document.title].map(value =>
       clean(value).replace(/^ChatGPT\s+[-–—|]\s+|\s+[-–—|]\s+ChatGPT$/i, '')
-    ).find(value => value && !/^ChatGPT$/i.test(value));
+    ).find(value => value && !/^(?:ChatGPT(?:: .*)?|Check out this chat)$/i.test(value));
     return {url, title: title?.slice(0, 250) || 'ChatGPT conversation'};
   }
 
@@ -186,12 +220,14 @@
   }
 
   async function scan(url, listOnly, selected) {
+    const loadDeadline = performance.now() + 6500;
     let initial = entries();
-    for (let attempts = 0; !initial.length && attempts < 5; attempts++) {
-      await observeChange(document.body, 650);
+    while (!initial.length && performance.now() < loadDeadline) {
+      await observeChange(document.body, Math.min(650, loadDeadline - performance.now()));
+      await delay(40);
       initial = entries();
     }
-    if (!initial.length) throw new Error('No chat messages found. Let the conversation load, then try again.');
+    if (!initial.length) throw new Error('No conversation messages were detected. Refresh the chat and try again.');
     const records = new Map();
     const ordered = [];
     const root = scroller(initial[0].turn);
@@ -210,11 +246,11 @@
       const keys = [];
       const repetitions = new Map();
       let snapshots = 0;
-      for (const {node, role, turn} of rows) {
+      for (const {node, role, turn, id} of rows) {
         const snippet = clean(node.textContent).slice(0, 110);
         const turnKey = turn.getAttribute('data-turn-id') || turn.getAttribute('data-testid');
-        const id = node.getAttribute('data-message-id') || turn.getAttribute('data-message-id');
-        const signature = role + ':' + (id || turnKey || stableHash(clean(node.textContent)));
+        const messageId = id || node.getAttribute('data-message-id') || turn.getAttribute('data-message-id');
+        const signature = role + ':' + (messageId || turnKey || stableHash(clean(node.textContent)));
         const seen = repetitions.get(signature) || 0;
         repetitions.set(signature, seen + 1);
         const key = signature + (seen ? ':' + seen : '');

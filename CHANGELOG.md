@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 · 2026-11-29
+
+- Fix message detection on newer ChatGPT layouts, including shared transcripts and keyed conversation turns.
+- Make the popup wider, with readable settings and larger controls even when Chrome opens it in a narrow space.
+- Preserve prompt text in expandable message bubbles and add export tests for both transcript layouts.
+
 ## 1.0.0 · 2026-11-29
 
 - Export open and shared ChatGPT conversations to PDF, Markdown, and offline HTML.

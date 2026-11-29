@@ -8,7 +8,7 @@
 
 [Developer Dashboard](https://chrome.google.com/webstore/devconsole) · [Developer registration](https://developer.chrome.com/docs/webstore/register) · [Registration fee announcement](https://blog.chromium.org/2010/08/security-improvements-and-registration.html) · [Developer policies](https://developer.chrome.com/docs/webstore/program-policies/policies)
 
-## 2. Test and package version 1.0.0
+## 2. Test and package version 1.0.1
 
 1. Follow the **Load unpacked** steps in the [README](../README.md) and run the [test checklist](LOCAL_TESTING.md). Use a shared test conversation reviewers can open without signing in.
 2. Run:
@@ -18,7 +18,7 @@
    npm run package
    ~~~
 
-3. Upload **release/chatpdf-pro-1.0.0.zip** through **New item**. Open the ZIP before uploading and check that **manifest.json** is at its root with the JavaScript, HTML, icons, vendor scripts, and fonts alongside it. The ZIP should contain the built extension files and their bundled licenses.
+3. Upload **release/chatpdf-pro-1.0.1.zip** through **New item**. Open the ZIP before uploading and check that **manifest.json** is at its root with the JavaScript, HTML, icons, vendor scripts, and fonts alongside it. The ZIP should contain the built extension files and their bundled licenses.
 
 [Chrome publish guide](https://developer.chrome.com/docs/webstore/publish)
 
