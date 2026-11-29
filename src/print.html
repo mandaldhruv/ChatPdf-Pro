@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatPDF Pro</title>
+  <link rel="stylesheet" href="vendor/katex.min.css">
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="print.css">
+  <script defer src="vendor/purify.min.js"></script>
+  <script defer src="sanitize.js"></script>
+  <script defer src="vendor/katex.min.js"></script>
+  <script defer src="vendor/highlight.min.js"></script>
+  <script defer src="vendor/highlight-languages.js"></script>
+  <script type="module" src="print.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <strong>ChatPDF Pro</strong>
+    <p id="status" role="status">Preparing your conversation…</p>
+    <button type="button" id="print" disabled>Print / Save as PDF</button>
+  </header>
+  <main id="document" class="export-document" aria-busy="true"></main>
+</body>
+</html>
