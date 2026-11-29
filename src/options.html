@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatPDF Pro options</title>
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="options">
+  <header class="masthead">
+    <img src="icons/icon48.png" alt="" width="36" height="36">
+    <h1>ChatPDF Pro options</h1>
+  </header>
+  <main>
+    <div class="options-layout">
+    <div class="option-controls">
+    <form id="settings" class="settings">
+      <section>
+        <h2>Document defaults</h2>
+        <div class="settings-grid">
+          <label>Theme<select name="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="saver">Print-saver</option></select></label>
+          <label>Paper<select name="paper"><option>A4</option><option>Letter</option></select></label>
+          <label>Font family<select name="fontFamily"><option value="sans">Sans-serif</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label>
+          <label>Font size<select name="fontSize"><option value="9">9 pt</option><option value="10">10 pt</option><option value="11">11 pt</option><option value="12">12 pt</option><option value="13">13 pt</option><option value="14">14 pt</option><option value="15">15 pt</option><option value="16">16 pt</option></select></label>
+        </div>
+        <fieldset class="check-grid" aria-label="Conversation content">
+          <label><input type="checkbox" name="cover"> Cover page</label>
+          <label><input type="checkbox" name="toc"> Contents</label>
+          <label><input type="checkbox" name="sources"> Sources &amp; Links</label>
+          <label><input type="checkbox" name="timestamps"> Timestamps</label>
+          <label><input type="checkbox" name="hideUser"> Hide user messages</label>
+        </fieldset>
+      </section>
+      <section>
+        <h2>Chat controls</h2>
+        <label><input type="checkbox" name="floating"> Show the Export PDF button inside ChatGPT</label>
+        <p>Change the keyboard shortcut in Chrome at <code>chrome://extensions/shortcuts</code>.</p>
+      </section>
+    </form>
+    <section>
+      <h2>External images</h2>
+      <label><input type="checkbox" id="external" disabled> Allow images from other HTTPS websites</label>
+      <p>Chrome asks for access to HTTPS websites. ChatPDF Pro uses access only to retrieve images already referenced by the chat you export. External image requests omit cookies and the conversation URL.</p>
+    </section>
+    <p role="status" id="status"></p>
+    </div>
+    <aside class="live-preview" aria-labelledby="preview-title">
+      <div class="preview-heading">
+        <h2 id="preview-title">Document preview</h2>
+        <span id="preview-paper">A4</span>
+      </div>
+      <div id="theme-preview" class="preview-sheet" data-theme="light" data-font="sans">
+        <div id="preview-cover" class="preview-cover">
+          <strong>A weekend hike</strong>
+          <p>Conversation overview</p>
+        </div>
+        <div id="preview-toc" class="preview-toc">Table of contents <span>1. Packing list</span></div>
+        <div id="preview-user" class="preview-turn user-sample">
+          <header><strong>You</strong><time class="preview-time" datetime="2026-01-14T09:10:00">9:10 AM</time></header>
+          <p>What should I pack for a weekend hike?</p>
+        </div>
+        <div class="preview-turn">
+          <header><strong>ChatGPT</strong><time class="preview-time" datetime="2026-01-14T09:11:00">9:11 AM</time></header>
+          <p>Bring a map, enough water, a rain layer, and a headlamp.</p>
+        </div>
+        <div id="preview-source" class="preview-sources">Sources &amp; Links <span>Trail safety guide</span></div>
+      </div>
+    </aside>
+    </div>
+  </main>
+</body>
+</html>
