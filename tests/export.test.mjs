@@ -5,7 +5,7 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {Resvg} from '@resvg/resvg-js';
-import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, fence} from './fixtures.mjs';
+import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, delayedRepliesChat, missingReplyChat, fence} from './fixtures.mjs';
 import {chatUrl, normalizeSettings} from '../src/common.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -27,7 +27,7 @@ test('supported routes and setting validation', () => {
   assert.equal(normalizeSettings({theme: 'saver'}).theme, 'saver');
 });
 
-test('unpacked Chrome extension exports shared, selected, and virtualized chats', {timeout: 140_000}, async () => {
+test('unpacked Chrome extension exports shared, selected, and virtualized chats', {timeout: 180_000}, async () => {
   await mkdir(results, {recursive: true});
   const profile = await mkdtemp(resolve(results, 'profile-'));
   let context;
@@ -68,6 +68,8 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
         long: virtualChat,
         'modern-transcript': modernSharedChat,
         'modern-keyed': modernKeyedChat,
+        'delayed-replies': delayedRepliesChat,
+        'missing-reply': missingReplyChat,
         'store-fixture': sharedChat.replace(/<img src="https:\/\/images\.example\.test[^>]+>/, '')
       };
       const body = fixture[kind] || sharedChat;
@@ -226,6 +228,18 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       }
       await modern.close();
     }
+    await chat.goto('https://chatgpt.com/share/delayed-replies');
+    const delayed = await openPreview(() => chat.locator('#chatpdf-export-button').click());
+    assert.deepEqual(await delayed.locator('.message-body').allTextContents(),
+      [1, 2, 3, 4, 5].flatMap(index => ['Question ' + index, 'Complete answer ' + index]));
+    assert.equal(await chat.locator('main').evaluate(node => node.scrollTop), 630);
+    await delayed.close();
+
+    await chat.goto('https://chatgpt.com/share/missing-reply');
+    await chat.locator('#chatpdf-export-button').click();
+    await chat.locator('#chatpdf-notice').filter({hasText: '1 ChatGPT reply did not finish loading'}).waitFor();
+    assert.equal(context.pages().some(page => page.url().includes('/print.html#')), false);
+
     await chat.goto('https://chatgpt.com/share/garden-fixture');
     await worker.evaluate(() => chrome.storage.sync.set({theme: 'saver', hideUser: true, cover: false, toc: false}));
     const paperSaver = await openPreview(() => chat.locator('#chatpdf-export-button').click());

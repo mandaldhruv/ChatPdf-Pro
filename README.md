@@ -4,12 +4,12 @@
 <h1 align="center">ChatPDF Pro</h1>
 <p align="center">Export ChatGPT conversations to PDF, Markdown, and offline HTML.</p>
 <p align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.1"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.1"></a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.2"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.2"></a>
   <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
   <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
 </p>
 <p align="center">
-  <strong><a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.1/chatpdf-pro-1.0.1.zip">Download v1.0.1 ZIP</a></strong>
+  <strong><a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.2/chatpdf-pro-1.0.2.zip">Download v1.0.2 ZIP</a></strong>
   &nbsp;·&nbsp; <a href="#quick-start">Install in Chrome</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
@@ -63,7 +63,7 @@ See how the theme, font, and document sections will look while you adjust your d
 
 Use desktop Chrome **131 or newer**.
 
-1. [Download the release ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.1/chatpdf-pro-1.0.1.zip) and extract it.
+1. [Download the release ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.2/chatpdf-pro-1.0.2.zip) and extract it.
 2. Open `chrome://extensions`. Turn on **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
 3. Open a ChatGPT conversation or share link. Click **ChatPDF Pro** in the toolbar, choose **Export this chat to PDF**, then select **Save as PDF** in Chrome. Keep **Margins** set to **Default** to use the document’s page layout.
 

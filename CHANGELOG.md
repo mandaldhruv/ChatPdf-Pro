@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 · 2026-11-30
+
+- Wait for ChatGPT replies that load as they come into view and retry incomplete replies before export.
+- Show an explicit error when replies are still missing, so an export never silently contains blank replies.
+- Finish scanning when the conversation content has settled even if minor layout shifts continue.
+
 ## 1.0.1 · 2026-11-29
 
 - Fix message detection on newer ChatGPT layouts, including shared transcripts and keyed conversation turns.

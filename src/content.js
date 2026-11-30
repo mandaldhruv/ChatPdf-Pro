@@ -10,6 +10,7 @@
   const clean = value => (value || '').replace(/\s+/g, ' ').trim();
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   const snapshotDocument = document.implementation.createHTMLDocument();
+  const anonymousReplies = new WeakMap();
   let capturing = false;
   let activeToken = '';
 
@@ -230,45 +231,76 @@
     if (!initial.length) throw new Error('No conversation messages were detected. Refresh the chat and try again.');
     const records = new Map();
     const ordered = [];
+    const pending = new Set();
+    const retryPositions = new Map();
     const root = scroller(initial[0].turn);
     const originalTop = root.scrollTop;
     const originalHeight = root.scrollHeight;
     const startedAtBottom = originalHeight - root.clientHeight - originalTop < 24;
     const scroll = top => root.scrollTo({top, behavior: 'instant'});
+    const viewport = () => root === document.scrollingElement
+      ? {top: 0, bottom: window.innerHeight} : root.getBoundingClientRect();
     const stillHere = () => {
       if (location.origin + location.pathname.replace(/\/$/, '') !== url) {
         throw new Error('The conversation changed during export. Open the intended chat and try again.');
       }
     };
     let model = '';
+    let revision = 0;
 
     async function collect(rows, direction = 1) {
       const keys = [];
+      const visiblePending = [];
       const repetitions = new Map();
+      const bounds = viewport();
       let snapshots = 0;
       for (const {node, role, turn, id} of rows) {
         const snippet = clean(node.textContent).slice(0, 110);
         const turnKey = turn.getAttribute('data-turn-id') || turn.getAttribute('data-testid');
-        const messageId = id || node.getAttribute('data-message-id') || turn.getAttribute('data-message-id');
-        const signature = role + ':' + (messageId || turnKey || stableHash(clean(node.textContent)));
+        const messageId = id || node.getAttribute('data-message-id') || turn.getAttribute('data-message-id') || turn.id;
+        const anonymous = role === 'assistant' && !messageId && !turnKey;
+        const signature = role + ':' + (messageId || turnKey ||
+          (anonymous && anonymousReplies.get(node)) || stableHash(clean(node.textContent)));
         const seen = repetitions.get(signature) || 0;
         repetitions.set(signature, seen + 1);
         const key = signature + (seen ? ':' + seen : '');
         keys.push(key);
         model = node.getAttribute('data-message-model-slug') || turn.getAttribute('data-model-slug') || model;
         const previous = records.get(key);
+        const wasPending = pending.has(key);
         const rank = Number(turn.getAttribute('data-message-index') ?? turnKey?.match(/conversation-turn-(\d+)$/)?.[1] ?? NaN);
         const message = {key, role, snippet, timestamp: timestamp(node) || timestamp(turn), rank};
-        if (!listOnly && (!selected || selected.has(key))) {
-          // Refresh rendered messages after lazy media swaps in. Preserve prior pixels for virtualized turns.
-          if (previous && previous.text === node.textContent && !previous.needsMedia) continue;
+        const checkReply = role === 'assistant' && (!selected || selected.has(key));
+        if (checkReply || (!listOnly && (!selected || selected.has(key)))) {
+          const loading = checkReply && (matches(turn, s.pendingReply) || matches(node, s.pendingReply)
+            || first(node, s.pendingReply));
+          // Keep the last usable snapshot if a virtualized reply becomes a shell again.
+          if (previous?.capture && previous.text === node.textContent &&
+              !previous.needsMedia && !pending.has(key) && !loading) continue;
           const captured = captureBody(node, key);
           message.capture = captured;
           message.attachments = attachmentList(turn);
           message.citations = citations(turn);
           message.text = node.textContent;
           message.needsMedia = captured.media.some(image => image.needsRefresh);
+          const hasReply = clean(captured.fragment.textContent) ||
+            captured.fragment.querySelector('svg, [data-cpdf-image]') || message.attachments.length;
+          if (checkReply && (hasReply ? loading : !previous?.capture)) {
+            if (anonymous) anonymousReplies.set(node, signature.slice('assistant:'.length));
+            pending.add(key);
+            const rect = turn.getBoundingClientRect();
+            if (rect.bottom >= bounds.top && rect.top <= bounds.bottom) {
+              retryPositions.set(key, Math.max(0, root.scrollTop + rect.top - bounds.top - 32));
+              visiblePending.push(key);
+            }
+          } else {
+            pending.delete(key);
+          }
+          if (checkReply && (!hasReply || loading)) message.capture = previous?.capture;
           if (++snapshots % 28 === 0) await delay(0);
+        }
+        if (!previous || wasPending !== pending.has(key)) {
+          revision++;
         }
         records.set(key, message);
       }
@@ -285,47 +317,92 @@
         missing = [];
       }
       if (missing.length) ordered.splice(cursor, 0, ...missing);
+      return visiblePending;
     }
 
-    await collect(initial);
     const deadline = performance.now() + 95_000;
-    let settled = 0;
     let lastProgress = 0;
+    const loadAttempts = new WeakMap();
+    const waited = new Set();
+    const reportScan = (waiting = false) => {
+      if (performance.now() - lastProgress < 800) return;
+      progress(waiting ? 'Waiting for ChatGPT replies to load…' : 'Read ' + (records.size - pending.size) + ' messages…');
+      lastProgress = performance.now();
+    };
+    async function settleReplies(keys, direction) {
+      const until = Math.min(deadline, performance.now() + 4500);
+      while (keys.some(key => pending.has(key)) && performance.now() < until) {
+        reportScan(true);
+        await delay(250);
+        stillHere();
+        await collect(entries(), direction);
+      }
+    }
+    function unfinished() {
+      if (pending.size) {
+        const replies = pending.size === 1 ? '1 ChatGPT reply' : pending.size + ' ChatGPT replies';
+        return new Error(replies + ' did not finish loading. Wait for the replies to appear in the chat, then try exporting again.');
+      }
+      return new Error('ChatPDF Pro could not finish scrolling through this chat. Reopen the conversation and try again.');
+    }
+
     try {
+      await collect(initial);
       for (const direction of [-1, 1]) {
-        settled = 0;
+        let settled = 0;
+        let stalled = 0;
         while (settled < 3 && performance.now() < deadline) {
           stillHere();
           const before = root.scrollTop;
-          const height = root.scrollHeight;
-          const count = records.size;
+          const beforeRevision = revision;
           const step = Math.max(240, root.clientHeight * .8);
           scroll(before + direction * step);
           await delay(24);
-          const atEdge = direction < 0 ? root.scrollTop <= 2
-            : root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
-          if (atEdge) {
+          const atEdge = () => direction < 0 ? root.scrollTop <= 8
+            : root.scrollTop + root.clientHeight >= root.scrollHeight - 8;
+          let requestedMore = false;
+          if (atEdge()) {
             const more = first(document, s.more);
-            if (more && !more.disabled && more.getClientRects().length) more.click();
-            await observeChange(document.body, 320);
+            if (more && !more.disabled && more.getClientRects().length && loadAttempts.get(more) !== records.size) {
+              loadAttempts.set(more, records.size);
+              more.click();
+              requestedMore = true;
+            }
+            await delay(320);
           }
-          await collect(entries(), direction);
-          const unchanged = count === records.size && Math.abs(root.scrollTop - before) < 2
-            && root.scrollHeight === height;
-          settled = atEdge && unchanged ? settled + 1 : 0;
-          if (performance.now() - lastProgress > 800) {
-            progress('Found ' + records.size + ' messages…');
-            lastProgress = performance.now();
+          const visible = await collect(entries(), direction);
+          if (direction > 0) {
+            const keys = visible.filter(key => !waited.has(key));
+            for (const key of keys) waited.add(key);
+            if (keys.length) await settleReplies(keys, direction);
           }
+          const unchanged = revision === beforeRevision && !requestedMore;
+          settled = atEdge() && unchanged ? settled + 1 : 0;
+          stalled = !atEdge() && unchanged && Math.abs(root.scrollTop - before) < 2 ? stalled + 1 : 0;
+          if (stalled >= 8) throw unfinished();
+          reportScan();
         }
-        if (settled < 3) throw new Error('The conversation kept loading. Wait for it to settle, then try the export again.');
+        if (settled < 3) throw unfinished();
       }
-      for (let attempt = 0; first(document, s.busy) && attempt < 8; attempt++) {
-        await observeChange(document.body, 250);
+      for (const key of [...pending]) {
+        const position = retryPositions.get(key);
+        if (!pending.has(key) || position === undefined || performance.now() >= deadline) continue;
+        scroll(position);
+        await delay(100);
+        stillHere();
+        const keys = await collect(entries());
+        await settleReplies(keys, 1);
+      }
+      const generationDeadline = Math.min(deadline, performance.now() + 6500);
+      while (first(document, s.busy) && performance.now() < generationDeadline) {
+        reportScan(true);
+        await delay(250);
+        stillHere();
         await collect(entries());
-        await delay(150);
       }
       stillHere();
+      if (pending.size) throw unfinished();
+      if (first(document, s.busy)) throw new Error('ChatGPT is still writing a reply. Wait for it to finish, then try exporting again.');
     } finally {
       if (location.origin + location.pathname.replace(/\/$/, '') === url && root.isConnected) {
         scroll(startedAtBottom ? root.scrollHeight : originalTop);

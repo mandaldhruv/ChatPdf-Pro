@@ -25,12 +25,14 @@ globalThis.chatPdfSelectors = Object.freeze({
   time: ['time[datetime]', '[data-timestamp]', '[data-created-at]'],
   scroll: ['[data-testid="conversation-scroll-container"]', '[data-swipable-detail-body]', 'main [data-scroll-root]', 'main [role="log"]', 'main'],
   busy: ['[data-testid="stop-button"]', 'button[aria-label="Stop generating"]', '[data-is-streaming="true"]'],
+  pendingReply: ['[aria-busy="true"]', '[data-message-complete="false"]', '[data-is-streaming="true"]'],
   more: ['[data-testid="load-older-messages"]', '[data-testid="load-more-messages"]'],
   omit: [
     '[data-testid="copy-turn-action-button"]', '[data-testid="regenerate-turn-action-button"]',
     '[data-testid="edit-message-button"]', '[data-testid="message-actions"]', '[role="toolbar"]',
     '[data-message-actions]', '[data-message-attribution]', '[data-message-content-controls]',
-    '[data-conversation-role]', '[popover]',
+    '[data-conversation-role]', '[popover]', '[role="progressbar"]', '[data-testid="message-skeleton"]',
+    'h5.sr-only', 'h6.sr-only',
     'script', 'style', 'iframe', 'input', 'textarea', 'select', 'video', 'audio', 'noscript',
     'button', 'summary .sr-only', '[hidden]', '[inert]', '[aria-hidden="true"]:not(svg):not(svg *)'
   ],

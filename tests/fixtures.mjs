@@ -104,4 +104,46 @@ export const modernKeyedChat = '<!doctype html><title>Modern keyed chat</title><
   + '<div data-markdown-text-style><div data-assistant-markdown><p>Left and right.</p></div></div></div>'
   + '</main>';
 
+function loadRepliesOnSight() {
+  const root = document.querySelector('main');
+  const timers = new Map();
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      const body = target.querySelector('[data-assistant-markdown]');
+      clearTimeout(timers.get(target));
+      if (!isIntersecting) {
+        target.setAttribute('aria-busy', 'true');
+        body.textContent = '';
+        continue;
+      }
+      const index = target.dataset.fixtureReply;
+      body.textContent = 'Starting answer ' + index;
+      timers.set(target, setTimeout(() => {
+        body.textContent = 'Complete answer ' + index;
+        target.removeAttribute('aria-busy');
+      }, 500));
+    }
+  }, {root});
+  root.scrollTop = 630;
+  for (const reply of root.querySelectorAll('[data-fixture-reply]')) observer.observe(reply);
+  // Simulate a persistent layout shift from a footer that changes height.
+  const footer = root.querySelector('footer');
+  setInterval(() => { footer.style.height = footer.style.height === '4px' ? '0px' : '4px'; }, 95);
+}
+
+export const delayedRepliesChat = '<!doctype html><title>Delayed replies</title>'
+  + '<style>main{height:400px;overflow:auto} li{min-height:170px;overflow-anchor:none}</style>'
+  + '<main><ol data-conversation-transcript>'
+  + [1, 2, 3, 4, 5].map(index => '<li data-message-role="user" id="question-' + index + '">Question ' + index + '</li>'
+    + '<li data-message-role="assistant" aria-busy="true"' + (index === 3 ? '' : ' id="reply-' + index + '"')
+    + ' data-fixture-reply="' + index
+    + '"><h4 data-message-attribution>ChatGPT said:</h4><div data-assistant-markdown></div></li>').join('')
+  + '</ol><footer></footer></main><script>(' + loadRepliesOnSight.toString() + ')();</script>';
+
+export const missingReplyChat = '<!doctype html><title>Unavailable reply</title>'
+  + '<main><ol data-conversation-transcript>'
+  + '<li id="question" data-message-role="user">Explain the result.</li>'
+  + '<li id="reply" data-message-role="assistant"><h4 data-message-attribution>ChatGPT said:</h4>'
+  + '<div data-assistant-markdown></div></li></ol></main>';
+
 export {fence};
