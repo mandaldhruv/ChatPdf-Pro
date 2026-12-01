@@ -8,28 +8,28 @@
   <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
   <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
 </p>
-<p align="center">
-  <strong><a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip">Download v1.0.3 ZIP</a></strong>
-  &nbsp;·&nbsp; <a href="#quick-start">Install with screenshots</a>
-  &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
-  &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
-</p>
-
-![ChatPDF Pro’s message selection popup alongside two pages of a finished conversation PDF](assets/readme/chatpdf-pro-hero.png)
+<h3 align="center">
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip">⬇ Download ChatPDF Pro for Chrome</a>
+</h3>
+<p align="center"><code>chatpdf-pro-1.0.3.zip</code> · Desktop Chrome 131+</p>
+<p align="center"><a href="#quick-start">Install with screenshots</a> · <a href="#screenshots">See the extension in action</a></p>
 
 ## Quick start
 
-Install ChatPDF Pro from GitHub Releases using desktop Chrome **131 or newer**.
+**Download → Extract → Load unpacked**
 
 ### 1. Download the release ZIP
 
-Open the v1.0.3 release and choose **chatpdf-pro-1.0.3.zip** under **Assets**. Pick the named extension ZIP to get the ready-to-install files. [Open v1.0.3 release](https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.3)
+Click **Download ChatPDF Pro for Chrome** above. If you open the release page, choose **chatpdf-pro-1.0.3.zip** under **Assets**. [Open v1.0.3 release](https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.3)
+
+> [!IMPORTANT]
+> GitHub’s **Code → Download ZIP** gives you `ChatPdf-Pro-main.zip`, the developer source archive. If you downloaded that file or selected **Source code (zip)** under Assets, use the [installable ChatPDF Pro ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip). It has `manifest.json` at the top level.
 
 [![GitHub release Assets panel highlighting chatpdf-pro-1.0.3.zip](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
 
 ### 2. Extract it and find the extension folder
 
-On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP. Open the extracted folder and look for **manifest.json** alongside files like **background.js**. If the extractor created a nested folder, open it until you see those files.
+On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP. Open the extracted folder and look for **manifest.json** alongside **background.js**. If you see another folder inside, open it to find those files.
 
 [![Contents of the extracted ChatPDF Pro folder with manifest.json highlighted](assets/readme/install/02-find-manifest.png)](assets/readme/install/02-find-manifest.png)
 
@@ -68,6 +68,8 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 | **HTML** | A self-contained document with embedded fonts and supported images. Open it offline in a browser. |
 
 ## Screenshots
+
+![ChatPDF Pro’s message selection popup alongside two pages of a finished conversation PDF](assets/readme/chatpdf-pro-hero.png)
 
 ### Message selection
 
@@ -130,6 +132,13 @@ The Chromium tests use sample conversations, including a virtualized chat with 5
 | [docs](docs) | Local testing and publishing guides |
 
 ## FAQ
+
+<details>
+<summary>Chrome says “Manifest file is missing or unreadable.”</summary>
+
+Check the downloaded filename first. [Download and extract chatpdf-pro-1.0.3.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip), then use **Load unpacked** on the folder that directly contains `manifest.json`. If the manifest you found is under `src/`, you have the GitHub source archive. Developers can follow [Build from source](#build-from-source) to generate the loadable `dist/` folder.
+
+</details>
 
 <details>
 <summary>Why is an image or attachment missing?</summary>
