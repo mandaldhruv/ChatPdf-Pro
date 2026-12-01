@@ -20,16 +20,13 @@
 
 ### 1. Download the release ZIP
 
-Click **Download ChatPDF Pro for Chrome** above. If you open the release page, choose **chatpdf-pro-1.0.3.zip** under **Assets**. [Open v1.0.3 release](https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.3)
-
-> [!IMPORTANT]
-> GitHub’s **Code → Download ZIP** gives you `ChatPdf-Pro-main.zip`, the developer source archive. If you downloaded that file or selected **Source code (zip)** under Assets, use the [installable ChatPDF Pro ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip). It has `manifest.json` at the top level.
+The download gives you **chatpdf-pro-1.0.3.zip**. On the release page, the same file is under **Assets**. [Download the ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip)
 
 [![GitHub release Assets panel highlighting chatpdf-pro-1.0.3.zip](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
 
 ### 2. Extract it and find the extension folder
 
-On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP. Open the extracted folder and look for **manifest.json** alongside **background.js**. If you see another folder inside, open it to find those files.
+On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP. Find the extracted folder that has **manifest.json** inside it.
 
 [![Contents of the extracted ChatPDF Pro folder with manifest.json highlighted](assets/readme/install/02-find-manifest.png)](assets/readme/install/02-find-manifest.png)
 
@@ -39,7 +36,7 @@ Type `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**
 
 [![Chrome Extensions toolbar highlighting Developer mode and Load unpacked](assets/readme/install/03-load-unpacked.png)](assets/readme/install/03-load-unpacked.png)
 
-### 4. Confirm the version and export a chat
+### Export your first chat
 
 Check that Chrome shows **ChatPDF Pro 1.0.3** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
 
@@ -132,13 +129,6 @@ The Chromium tests use sample conversations, including a virtualized chat with 5
 | [docs](docs) | Local testing and publishing guides |
 
 ## FAQ
-
-<details>
-<summary>Chrome says “Manifest file is missing or unreadable.”</summary>
-
-Check the downloaded filename first. [Download and extract chatpdf-pro-1.0.3.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip), then use **Load unpacked** on the folder that directly contains `manifest.json`. If the manifest you found is under `src/`, you have the GitHub source archive. Developers can follow [Build from source](#build-from-source) to generate the loadable `dist/` folder.
-
-</details>
 
 <details>
 <summary>Why is an image or attachment missing?</summary>
