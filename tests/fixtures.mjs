@@ -146,4 +146,32 @@ export const missingReplyChat = '<!doctype html><title>Unavailable reply</title>
   + '<li id="reply" data-message-role="assistant"><h4 data-message-attribution>ChatGPT said:</h4>'
   + '<div data-assistant-markdown></div></li></ol></main>';
 
+function loadGeneratedImage() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 480;
+  const context = canvas.getContext('2d');
+  const pixels = context.createImageData(canvas.width, canvas.height);
+  let state = 11;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    state = Math.imul(state, 1664525) + 1013904223;
+    pixels.data[i] = state >>> 24;
+    pixels.data[i + 1] = state >>> 16;
+    pixels.data[i + 2] = state >>> 8;
+    pixels.data[i + 3] = 255;
+  }
+  context.putImageData(pixels, 0, 0);
+  canvas.toBlob(blob => {
+    document.querySelector('img').src = URL.createObjectURL(blob);
+  });
+}
+
+export const generatedImageChat = '<!doctype html><title>Generated image</title><main>'
+  + '<div data-turn-key="image-turn"><div data-chatgpt-search-unit-key="image-turn:user">'
+  + '<div data-user-message-bubble>Generate an image.</div></div>'
+  + '<div data-chatgpt-search-message-ids="image-tool"><div data-testid="generated-image-gallery">'
+  + '<button data-testid="generated-image-preview"><img alt="Generated image 1"></button>'
+  + '<button>Edit</button></div></div>'
+  + '</div></main><script>(' + loadGeneratedImage.toString() + ')();</script>';
+
 export {fence};

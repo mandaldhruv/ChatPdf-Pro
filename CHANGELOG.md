@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 · 2026-12-01
+
+- Fix exports from conversations created without a page reload by routing export messages using the originating Chrome document.
+- Preserve image-only replies and show the image description in message selection.
+- Test PDF export of a generated image large enough to span multiple transfer chunks.
+
 ## 1.0.2 · 2026-11-30
 
 - Wait for ChatGPT replies that load as they come into view and retry incomplete replies before export.

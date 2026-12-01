@@ -4,6 +4,7 @@ import {deleteExport, encode, pruneExports, saveExport, startSession} from './st
 const menu = 'chatpdf-export';
 const assets = ['vendor/purify.min.js', 'selectors.js', 'sanitize.js', 'media.js', 'content.js'];
 const sites = ['https://chatgpt.com/*', 'https://chat.openai.com/*'];
+const chatOrigins = new Set(sites.map(site => new URL(site).origin));
 const jobs = new Map();
 let initialization;
 
@@ -52,11 +53,14 @@ async function run(tab, format, selected) {
     await pruneExports();
     const settings = await getSettings();
     job.external = await chrome.permissions.contains({origins: [externalImages]});
-    await chrome.scripting.executeScript({target: {tabId: tab.id}, files: assets});
+    const [{documentId}] = await chrome.scripting.executeScript({
+      target: {tabId: tab.id}, files: assets
+    });
+    job.documentId = documentId;
     const reply = await chrome.tabs.sendMessage(tab.id, {
       kind: 'capture-chat', token: job.token, url, listOnly, selected,
       hideUser: settings.hideUser, external: job.external
-    });
+    }, {documentId});
     if (!reply || reply.error) throw new Error(reply?.error || 'The chat closed during export.');
     if (listOnly) {
       report(tab.id, 'ChatPDF Pro');
@@ -151,9 +155,10 @@ async function fetchImage(raw, job) {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || !message) return;
   const tabId = sender.tab?.id;
-  const fromChat = sender.frameId === 0 && Boolean(chatUrl(sender.url));
+  const fromChat = sender.frameId === 0 && chatOrigins.has(sender.origin);
   const job = jobs.get(tabId);
-  if (fromChat && job && message.token === job.token) {
+  // Chrome can still report the homepage URL for scripts after ChatGPT routes to a new chat.
+  if (fromChat && job?.documentId && sender.documentId === job.documentId && message.token === job.token) {
     if (message.kind === 'capture-progress') report(tabId, message.text, '…');
     if (message.kind === 'capture-chunk' && typeof message.chunk === 'string'
         && message.chunk.length <= 256 * 1024 && job.format !== 'list') {
@@ -167,7 +172,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     }
   }
   if (message.kind === 'floating-export' && fromChat) {
-    run(sender.tab, 'pdf').then(respond, error => respond({error: error.message}));
+    chrome.tabs.get(tabId).then(tab => run(tab, 'pdf')).then(respond, error => respond({error: error.message}));
     return true;
   }
   if (sender.url !== chrome.runtime.getURL('popup.html') || message.kind !== 'start-export') return;

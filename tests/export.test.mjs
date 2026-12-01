@@ -5,7 +5,7 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {Resvg} from '@resvg/resvg-js';
-import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, delayedRepliesChat, missingReplyChat, fence} from './fixtures.mjs';
+import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, delayedRepliesChat, missingReplyChat, generatedImageChat, fence} from './fixtures.mjs';
 import {chatUrl, normalizeSettings} from '../src/common.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -65,6 +65,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       }
       const kind = new URL(url).pathname.split('/').at(-1);
       const fixture = {
+        '': generatedImageChat,
         long: virtualChat,
         'modern-transcript': modernSharedChat,
         'modern-keyed': modernKeyedChat,
@@ -123,6 +124,35 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.match(pdf.toString('latin1'), /\/StructTreeRoot/);
     assert.match(pdf.toString('latin1'), /\/Subtype \/Link/);
     await preview.close();
+
+    // ChatGPT creates the conversation URL without replacing the original homepage document.
+    await chat.goto('https://chatgpt.com/');
+    await chat.locator('img').evaluate(image => image.decode());
+    await chat.evaluate(() => history.pushState({}, '', '/c/generated-image'));
+    const imagePopup = await context.newPage();
+    await imagePopup.addInitScript(() => {
+      const query = chrome.tabs?.query;
+      if (query) chrome.tabs.query = () => query.call(chrome.tabs, {url: 'https://chatgpt.com/c/generated-image'});
+    });
+    await imagePopup.goto(origin + '/popup.html');
+    await imagePopup.locator('#pdf:enabled').waitFor();
+    await imagePopup.locator('#selection summary').click();
+    await imagePopup.locator('#messages input').nth(1).waitFor();
+    const generated = await Promise.race([
+      openPreview(() => imagePopup.locator('#pdf').click()),
+      imagePopup.locator('#status[data-state="error"]').waitFor().then(async () => {
+        throw new Error(await imagePopup.locator('#status').textContent());
+      })
+    ]);
+    const generatedImage = generated.locator('.message.assistant img[alt="Generated image 1"]');
+    assert.equal(await generatedImage.evaluate(image => image.naturalWidth), 640);
+    assert.ok((await generatedImage.getAttribute('src')).length > 256 * 1024);
+    assert.match(await imagePopup.locator('#messages label').last().textContent(), /Generated image 1/);
+    assert.doesNotMatch(await generated.locator('.message.assistant').innerText(), /Edit|unavailable/i);
+    const generatedPdf = await generated.pdf({preferCSSPageSize: true, printBackground: true});
+    assert.match(generatedPdf.toString('latin1'), /\/Subtype \/Image/);
+    await generated.close();
+    await imagePopup.close();
 
     await chat.goto('https://chatgpt.com/share/store-fixture');
     const storePreview = await openPreview(() => chat.locator('#chatpdf-export-button').click());

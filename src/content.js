@@ -158,10 +158,10 @@
     }
   }
 
-  function captureBody(node, key) {
+  function captureBody(node, key, readBlobs = true) {
     // Copy into an inactive document so duplicating an image does not load its URL.
     const clone = snapshotDocument.importNode(node, true);
-    const media = globalThis.chatPdfMedia.captureAssets(node, clone, stableHash(key));
+    const media = globalThis.chatPdfMedia.captureAssets(node, clone, stableHash(key), readBlobs);
     mathSources(clone);
     cleanCode(clone);
     for (const button of all(clone, s.promptButton)) button.replaceWith(...button.childNodes);
@@ -220,7 +220,14 @@
     chrome.runtime.sendMessage({kind: 'capture-progress', token: activeToken, text}).catch(() => {});
   }
 
+  function requireCurrentChat(url) {
+    if (location.origin + location.pathname.replace(/\/$/, '') !== url) {
+      throw new Error('The conversation changed during export. Open the intended chat and try again.');
+    }
+  }
+
   async function scan(url, listOnly, selected) {
+    requireCurrentChat(url);
     const loadDeadline = performance.now() + 6500;
     let initial = entries();
     while (!initial.length && performance.now() < loadDeadline) {
@@ -240,11 +247,7 @@
     const scroll = top => root.scrollTo({top, behavior: 'instant'});
     const viewport = () => root === document.scrollingElement
       ? {top: 0, bottom: window.innerHeight} : root.getBoundingClientRect();
-    const stillHere = () => {
-      if (location.origin + location.pathname.replace(/\/$/, '') !== url) {
-        throw new Error('The conversation changed during export. Open the intended chat and try again.');
-      }
-    };
+    const stillHere = () => requireCurrentChat(url);
     let model = '';
     let revision = 0;
 
@@ -277,10 +280,12 @@
           // Keep the last usable snapshot if a virtualized reply becomes a shell again.
           if (previous?.capture && previous.text === node.textContent &&
               !previous.needsMedia && !pending.has(key) && !loading) continue;
-          const captured = captureBody(node, key);
+          const captured = captureBody(node, key, !listOnly);
           message.capture = captured;
           message.attachments = attachmentList(turn);
           message.citations = citations(turn);
+          message.snippet = (clean(captured.fragment.textContent) ||
+            captured.media[0]?.alt || message.attachments[0]?.name || '').slice(0, 110);
           message.text = node.textContent;
           message.needsMedia = captured.media.some(image => image.needsRefresh);
           const hasReply = clean(captured.fragment.textContent) ||
@@ -444,6 +449,7 @@
 
   async function transfer(request) {
     const result = await capture(request);
+    requireCurrentChat(request.url);
     if (request.listOnly) return result;
     const json = JSON.stringify(result);
     const step = 256 * 1024;
@@ -451,7 +457,7 @@
       const reply = await chrome.runtime.sendMessage({
         kind: 'capture-chunk', token: request.token, chunk: json.slice(start, start + step)
       });
-      if (!reply?.ok) throw new Error('The export session ended. Start a new export.');
+      if (!reply?.ok) throw new Error('Chrome interrupted the export connection. Refresh this chat and try exporting again.');
     }
     return {complete: true};
   }

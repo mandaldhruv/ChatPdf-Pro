@@ -34,7 +34,7 @@
     }
   }
 
-  function captureAssets(node, clone, key) {
+  function captureAssets(node, clone, key, readBlobs) {
     const media = [];
     const originalMedia = all(node, s.media);
     const clonedMedia = all(clone, s.media);
@@ -45,7 +45,8 @@
         copy.remove();
         continue;
       }
-      const opener = copy.closest(s.mediaButton);
+      const button = copy.closest(s.mediaButton);
+      const opener = button === clone ? null : button;
       if (original.localName === 'svg') {
         const rect = original.getBoundingClientRect();
         const accessible = original.getAttribute('aria-label') || original.querySelector('title')?.textContent;
@@ -73,7 +74,7 @@
           try { source = new URL(candidate, location.href).href; } catch {}
         }
       }
-      const pending = source.startsWith('blob:') ? readImage(source, false).catch(() => '') : null;
+      const pending = readBlobs && source.startsWith('blob:') ? readImage(source, false).catch(() => '') : null;
       const fallback = original.closest(s.documentLink.join(','))?.getAttribute('href');
       const needsRefresh = original.localName === 'img' && (!source ||
         (original.loading === 'lazy' && !original.complete) ||
@@ -132,6 +133,7 @@
       return source.length <= maxImage * 1.34 && (vector || safe.rasterData.test(source)) ? source : '';
     }
     if (pending) return pending;
+    if (source.startsWith('blob:')) return readImage(source, false);
     const url = new URL(source);
     if (url.protocol !== 'https:' || url.username || url.password) return '';
     const provider = ['chatgpt.com', 'chat.openai.com', 'oaiusercontent.com'].includes(url.hostname)
