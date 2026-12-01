@@ -66,7 +66,7 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 
 ## Screenshots
 
-![ChatPDF Pro’s message selection popup alongside two pages of a finished conversation PDF](assets/readme/chatpdf-pro-hero.png)
+[![Operating Systems exam prep showing a selected question and answer in ChatPDF Pro, with a PDF diagram of the Ready, Running, and Blocked process states](assets/readme/chatpdf-pro-hero.png)](assets/readme/chatpdf-pro-hero.png)
 
 ### Message selection
 
