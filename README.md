@@ -79,15 +79,13 @@ Pick the turns to include and use the same selection for PDF, Markdown, or HTML.
 
 ### PDF output
 
-The cover records the conversation title, date, source, and message count. Inside, speaker labels distinguish the turns and the contents links jump to the questions.
+This university exam-prep example follows six graph algorithm questions and their answers. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click any screenshot to view it full size.
 
 <p align="center">
-  <a href="assets/readme/pdf-cover.png"><img src="assets/readme/pdf-cover.png" width="208" alt="A4 cover page with the title Making a neighborhood rain garden and the conversation details"></a>
-  <a href="assets/readme/pdf-conversation.png"><img src="assets/readme/pdf-conversation.png" width="208" alt="Light A4 PDF page with a clickable table of contents, an equation, and a runoff table"></a>
-  <a href="assets/readme/pdf-dark.png"><img src="assets/readme/pdf-dark.png" width="214" alt="Dark Letter PDF page with a cross-section diagram, highlighted Python code, and page numbering"></a>
+  <a href="assets/readme/pdf-cover.png"><img src="assets/readme/pdf-cover.png" width="224" alt="Graph Algorithms Exam Prep cover with the conversation details and 12 messages"></a>
+  <a href="assets/readme/pdf-conversation.png"><img src="assets/readme/pdf-conversation.png" width="224" alt="Light PDF page with a linked table of contents and a comparison of BFS, DFS, Dijkstra, and Bellman–Ford"></a>
+  <a href="assets/readme/pdf-dark.png"><img src="assets/readme/pdf-dark.png" width="224" alt="Dark PDF page with a worked Dijkstra equation and a weighted graph highlighting the shortest route"></a>
 </p>
-
-[Open the full-size print preview](assets/store/preview-light-1280x800.png)
 
 ### Live Options preview
 
