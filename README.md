@@ -10,12 +10,49 @@
 </p>
 <p align="center">
   <strong><a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip">Download v1.0.3 ZIP</a></strong>
-  &nbsp;·&nbsp; <a href="#quick-start">Install in Chrome</a>
+  &nbsp;·&nbsp; <a href="#quick-start">Install with screenshots</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
 </p>
 
 ![ChatPDF Pro’s message selection popup alongside two pages of a finished conversation PDF](assets/readme/chatpdf-pro-hero.png)
+
+## Quick start
+
+Install ChatPDF Pro from GitHub Releases using desktop Chrome **131 or newer**.
+
+### 1. Download the release ZIP
+
+Open the v1.0.3 release and choose **chatpdf-pro-1.0.3.zip** under **Assets**. Pick the named extension ZIP to get the ready-to-install files. [Open v1.0.3 release](https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.3)
+
+[![GitHub release Assets panel highlighting chatpdf-pro-1.0.3.zip](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
+
+### 2. Extract it and find the extension folder
+
+On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP. Open the extracted folder and look for **manifest.json** alongside files like **background.js**. If the extractor created a nested folder, open it until you see those files.
+
+[![Contents of the extracted ChatPDF Pro folder with manifest.json highlighted](assets/readme/install/02-find-manifest.png)](assets/readme/install/02-find-manifest.png)
+
+### 3. Load the folder in Chrome
+
+Type `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**, then click **Load unpacked**. In the folder picker, select the **whole extracted folder containing manifest.json** and confirm with **Select Folder** or **Open**.
+
+[![Chrome Extensions toolbar highlighting Developer mode and Load unpacked](assets/readme/install/03-load-unpacked.png)](assets/readme/install/03-load-unpacked.png)
+
+### 4. Confirm the version and export a chat
+
+Check that Chrome shows **ChatPDF Pro 1.0.3** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
+
+[![Installed ChatPDF Pro card showing version 1.0.3 and the enabled toggle](assets/readme/install/04-confirm-installation.png)](assets/readme/install/04-confirm-installation.png)
+
+<details>
+<summary>Updating an older unpacked copy?</summary>
+
+If you extracted the new ZIP to a **new folder**, turn off the older ChatPDF Pro entry in `chrome://extensions` and use **Load unpacked** on the new folder. If you replaced the files **inside the already loaded folder**, use the **Reload** icon on its extension card. Check the version and refresh your ChatGPT tab.
+
+</details>
+
+Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on macOS to export with the default keyboard shortcut. To assign another shortcut, open `chrome://extensions/shortcuts`.
 
 ## Features
 
@@ -58,16 +95,6 @@ The cover records the conversation title, date, source, and message count. Insid
 See how the theme, font, and document sections will look while you adjust your defaults.
 
 [![Options page with formatting controls on the left and a live dark document preview on the right](assets/store/options-1280x800.png)](assets/store/options-1280x800.png)
-
-## Quick start
-
-Use desktop Chrome **131 or newer**.
-
-1. [Download the release ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip) and extract it.
-2. Open `chrome://extensions`. Turn on **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`.
-3. Open a ChatGPT conversation or share link. Click **ChatPDF Pro** in the toolbar, choose **Export this chat to PDF**, then select **Save as PDF** in Chrome. Keep **Margins** set to **Default** to use the document’s page layout.
-
-Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on macOS. To assign another shortcut, open `chrome://extensions/shortcuts`.
 
 ## Privacy
 
