@@ -160,10 +160,16 @@ Chrome or the operating system can reserve key combinations. Assign a free combi
 
 ## Contributing
 
-[Open an issue](https://github.com/mandaldhruv/ChatPdf-Pro/issues) with your Chrome version, the conversation layout, and steps to reproduce using a sample or public chat. Keep DOM selectors in [src/selectors.js](src/selectors.js) and use Conventional Commit messages.
+Keep ChatGPT DOM selectors in [src/selectors.js](src/selectors.js) and use Conventional Commit messages.
 
 The roadmap includes more ChatGPT and Canvas layout fixtures, broader citation and attachment coverage, and localization.
 
 [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-ChatPDF Pro is an independent extension and is not affiliated with OpenAI.
+## Support and credits
+
+Need help installing ChatPDF Pro or exporting a chat? [Open a GitHub issue](https://github.com/mandaldhruv/ChatPdf-Pro/issues/new) or comment on an [existing issue](https://github.com/mandaldhruv/ChatPdf-Pro/issues). If you're reporting a bug, include your Chrome version and the steps to reproduce it with a sample chat.
+
+Made by [Dhruv Mandal (@mandaldhruv)](https://github.com/mandaldhruv).
+
+**If ChatPDF Pro was helpful, give it a ⭐ on GitHub.** [Star the repository](https://github.com/mandaldhruv/ChatPdf-Pro)
