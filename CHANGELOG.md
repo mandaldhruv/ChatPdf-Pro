@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 · 2026-12-06
+
+- Clarify the separate Cover page and Table of contents settings in the popup and Options. Keep clickable question links when you turn off the cover page.
+- Verify all four combinations through the popup export flow.
+
 ## 1.0.3 · 2026-12-01
 
 - Fix exports from conversations created without a page reload by routing export messages using the originating Chrome document.

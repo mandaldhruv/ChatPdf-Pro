@@ -181,6 +181,25 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       elements.map(node => ({width: node.offsetWidth, height: node.offsetHeight, top: node.offsetTop})));
     assert.equal(new Set(narrowSelects.map(select => select.top)).size, 3);
     assert.ok(narrowSelects.every(select => select.width >= 119 && select.height >= 42));
+    const coverToggle = popup.getByRole('checkbox', {name: 'Cover page', exact: true});
+    const tocToggle = popup.getByRole('checkbox', {name: 'Table of contents', exact: true});
+    for (const [cover, toc] of [[false, true], [false, false], [true, false], [true, true]]) {
+      await coverToggle.setChecked(cover);
+      await tocToggle.setChecked(toc);
+      const sections = await openPreview(() => popup.locator('#pdf').click());
+      assert.equal(await sections.locator('.cover').count(), Number(cover));
+      assert.equal(await sections.locator('.toc').count(), Number(toc));
+      assert.equal(await sections.locator('.message').count(), 4);
+      if (!cover && toc) {
+        const link = sections.locator('.toc a').first();
+        assert.equal(await link.getAttribute('href'), '#message-1');
+        await link.click();
+        await sections.waitForFunction(() => location.hash === '#message-1');
+        assert.match(await sections.locator('#message-1').innerText(), /How large should a rain garden be/);
+        await sections.pdf({path: resolve(results, 'contents-without-cover.pdf'), preferCSSPageSize: true, printBackground: true});
+      }
+      await sections.close();
+    }
     await popup.locator('#selection summary').click();
     await popup.locator('#messages input').first().waitFor();
     assert.equal(await popup.locator('#messages input').count(), 4);
@@ -237,6 +256,12 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await options.locator('select[name="fontFamily"]').selectOption('serif');
     await options.waitForFunction(() => document.getElementById('status').textContent === 'Settings saved.');
     assert.equal(await options.locator('#theme-preview').getAttribute('data-font'), 'serif');
+    const optionsCover = options.getByRole('checkbox', {name: 'Cover page', exact: true});
+    await optionsCover.uncheck();
+    await options.locator('#preview-cover').waitFor({state: 'hidden'});
+    assert.equal(await options.locator('#preview-toc').isVisible(), true);
+    await optionsCover.check();
+    await options.locator('#preview-cover').waitFor();
     await options.locator('[name="hideUser"]').check();
     await options.locator('#preview-user').waitFor({state: 'hidden'});
     await options.locator('[name="hideUser"]').uncheck();

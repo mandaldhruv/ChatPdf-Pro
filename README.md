@@ -4,14 +4,14 @@
 <h1 align="center">ChatPDF Pro</h1>
 <p align="center">Export ChatGPT conversations to PDF, Markdown, and offline HTML.</p>
 <p align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.3"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.3"></a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.4"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.4"></a>
   <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
   <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
 </p>
 <h3 align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip">⬇ Download ChatPDF Pro for Chrome</a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.4/chatpdf-pro-1.0.4.zip">⬇ Download ChatPDF Pro for Chrome</a>
 </h3>
-<p align="center"><code>chatpdf-pro-1.0.3.zip</code> · Desktop Chrome 131+</p>
+<p align="center"><code>chatpdf-pro-1.0.4.zip</code> · Desktop Chrome 131+</p>
 <p align="center"><a href="#quick-start">Install with screenshots</a> · <a href="#screenshots">See the extension in action</a></p>
 
 ## Quick start
@@ -20,9 +20,9 @@
 
 ### 1. Download the release ZIP
 
-The download gives you **chatpdf-pro-1.0.3.zip**. On the release page, the same file is under **Assets**. [Download the ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.3/chatpdf-pro-1.0.3.zip)
+The download gives you **chatpdf-pro-1.0.4.zip**. On the release page, the same file is under **Assets**. [Download the ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.4/chatpdf-pro-1.0.4.zip)
 
-[![GitHub release Assets panel highlighting chatpdf-pro-1.0.3.zip](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
+[![GitHub release Assets panel highlighting the installable ZIP](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
 
 ### 2. Extract it and find the extension folder
 
@@ -38,9 +38,9 @@ Type `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**
 
 ### Export your first chat
 
-Check that Chrome shows **ChatPDF Pro 1.0.3** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
+Check that Chrome shows **ChatPDF Pro 1.0.4** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
 
-[![Installed ChatPDF Pro card showing version 1.0.3 and the enabled toggle](assets/readme/install/04-confirm-installation.png)](assets/readme/install/04-confirm-installation.png)
+[![Installed ChatPDF Pro card showing the version and the enabled toggle](assets/readme/install/04-confirm-installation.png)](assets/readme/install/04-confirm-installation.png)
 
 <details>
 <summary>Updating an older unpacked copy?</summary>
@@ -55,7 +55,7 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 
 - **Choose what to keep.** Export the whole conversation, select individual messages, or hide your prompts. Works with open chats and ChatGPT share links.
 - **Keep the details.** Preserve supported equations, syntax-highlighted code, tables, links, images, vector charts, and open Canvas content.
-- **Lay out the document.** Choose A4 or Letter, Light, Dark, or Print-saver, and add a cover page, linked contents, timestamps, or a sources appendix.
+- **Lay out the document.** Choose A4 or Letter, Light, Dark, or Print-saver. Use **Cover page** for a separate title sheet and **Table of contents** for clickable links to your questions. You can keep either one, both, or neither.
 - **Export from the chat.** Use the toolbar popup, right-click menu, keyboard shortcut, or optional floating button.
 
 | Format | What you get |

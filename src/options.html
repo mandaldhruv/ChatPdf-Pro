@@ -25,13 +25,14 @@
           <label>Font family<select name="fontFamily"><option value="sans">Sans-serif</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label>
           <label>Font size<select name="fontSize"><option value="9">9 pt</option><option value="10">10 pt</option><option value="11">11 pt</option><option value="12">12 pt</option><option value="13">13 pt</option><option value="14">14 pt</option><option value="15">15 pt</option><option value="16">16 pt</option></select></label>
         </div>
-        <fieldset class="check-grid" aria-label="Conversation content">
+        <fieldset class="check-grid" aria-label="Conversation content" aria-describedby="document-sections-help">
           <label><input type="checkbox" name="cover"> Cover page</label>
-          <label><input type="checkbox" name="toc"> Contents</label>
+          <label><input type="checkbox" name="toc"> Table of contents</label>
           <label><input type="checkbox" name="sources"> Sources &amp; Links</label>
           <label><input type="checkbox" name="timestamps"> Timestamps</label>
           <label><input type="checkbox" name="hideUser"> Hide user messages</label>
         </fieldset>
+        <p id="document-sections-help" class="settings-help">Cover page adds a title sheet. The table of contents links to your questions.</p>
       </section>
       <section>
         <h2>Chat controls</h2>
