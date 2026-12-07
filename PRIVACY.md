@@ -8,6 +8,8 @@ The extension may request an image from its existing URL to embed it in your exp
 
 ## Storage and your controls
 
+**Fix PDF links for Drive** reads only the PDF you select. Chrome updates the contents links locally and downloads a separate copy. The extension does not upload the file to Drive or any other service.
+
 Export content is held temporarily in Chrome’s extension session storage. When a conversation exceeds its practical size limit, encrypted export data may be staged in browser-local IndexedDB. The decryption key stays in session storage. Closing the preview normally removes the temporary copy. Active previews expire for reload after 30 minutes, expired records are cleaned up on later export activity, and unreadable encrypted remnants are cleared on a fresh browser extension session. Restarting Chrome clears extension session data. Previously saved PDF, Markdown, and HTML files stay wherever you saved them.
 
 Chrome’s built-in storage sync stores formatting and interface preferences. If Chrome sync is enabled, Chrome can sync those preferences across your devices. Conversation content is excluded from that sync. You can revoke optional external image access in ChatPDF Pro options or Chrome extension settings. Removing the extension clears its extension data.

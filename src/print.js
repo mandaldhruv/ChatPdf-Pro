@@ -5,6 +5,8 @@ import {encode, readExport} from './store.js';
 const status = document.getElementById('status');
 const main = document.getElementById('document');
 const print = document.getElementById('print');
+const fixLinks = document.getElementById('fix-links');
+const savedPdf = document.getElementById('saved-pdf');
 const safe = globalThis.chatPdfSafe;
 const pause = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -317,12 +319,36 @@ async function initialize() {
   } else if (format === 'md') {
     status.textContent = 'Markdown download started.' + warning;
   } else {
+    fixLinks.hidden = !main.querySelector('.toc a');
     status.textContent = 'Choose Save as PDF in the print dialog.' + warning;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.print();
   }
 }
 
+fixLinks.addEventListener('click', () => savedPdf.click());
+savedPdf.addEventListener('change', async () => {
+  const [file] = savedPdf.files;
+  savedPdf.value = '';
+  if (!file || fixLinks.disabled) return;
+  fixLinks.disabled = true;
+  status.textContent = 'Updating the contents links…';
+  try {
+    const {makeDirectContentsLinks} = await import('./pdf-links.js');
+    const result = await makeDirectContentsLinks(await file.arrayBuffer());
+    if (!result) {
+      status.textContent = 'No contents links to update. Select a copy saved from ChatPDF Pro with Table of contents on.';
+      return;
+    }
+    const name = file.name.replace(/\.pdf$/i, '').slice(0, 92) + ' - Drive';
+    downloadFile(result.pdf, 'application/pdf', name, 'pdf');
+    status.textContent = `Updated ${result.count} contents ${result.count === 1 ? 'link' : 'links'}. Open the new “- Drive” PDF in Google Drive.`;
+  } catch {
+    status.textContent = 'Could not update this file. Choose an unlocked PDF saved from ChatPDF Pro.';
+  } finally {
+    fixLinks.disabled = false;
+  }
+});
 print.addEventListener('click', () => window.print());
 initialize().catch(error => {
   console.error(error);

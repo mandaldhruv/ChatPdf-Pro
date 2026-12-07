@@ -10,13 +10,19 @@ const to = path => resolve(output, path);
 const sources = [
   'manifest.json', 'background.js', 'common.js', 'content.js', 'controls.js', 'floating.css',
   'floating.js', 'media.js', 'markdown.js', 'message.css', 'options.html', 'options.js', 'popup.css', 'popup.html',
-  'popup.js', 'print.css', 'print.html', 'print.js', 'sanitize.js', 'selectors.js', 'store.js'
+  'popup.js', 'pdf-links.js', 'print.css', 'print.html', 'print.js', 'sanitize.js', 'selectors.js', 'store.js'
 ];
 const vendors = {
   'dompurify/dist/purify.min.js': 'purify.min.js',
   'dompurify/LICENSE': 'DOMPurify-LICENSE',
   'katex/dist/katex.min.js': 'katex.min.js',
   'katex/LICENSE': 'KaTeX-LICENSE',
+  'pdf-lib/dist/pdf-lib.esm.min.js': 'pdf-lib.esm.min.js',
+  'pdf-lib/LICENSE.md': 'PDF-LIB-LICENSE',
+  '@pdf-lib/standard-fonts/LICENSE.md': 'PDF-Standard-Fonts-LICENSE',
+  '@pdf-lib/upng/LICENSE': 'UPNG-LICENSE',
+  'pako/LICENSE': 'Pako-LICENSE',
+  'tslib/LICENSE.txt': 'TSLib-LICENSE',
   '@highlightjs/cdn-assets/highlight.min.js': 'highlight.min.js',
   '@highlightjs/cdn-assets/LICENSE': 'Highlight.js-LICENSE',
   '@fontsource-variable/inter/LICENSE': 'Inter-LICENSE',

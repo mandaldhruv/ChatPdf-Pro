@@ -60,12 +60,12 @@ export function formatDate(value, includeTime = false) {
   }).format(date);
 }
 
-export function downloadFile(text, type, title, extension) {
+export function downloadFile(contents, type, title, extension) {
   const reserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
   let name = title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').trim().slice(0, 100)
     .replace(/[. ]+$/, '') || 'ChatGPT conversation';
   if (reserved.test(name)) name = '_' + name;
-  const url = URL.createObjectURL(new Blob([text], {type}));
+  const url = URL.createObjectURL(new Blob([contents], {type}));
   const link = document.createElement('a');
   link.href = url;
   link.download = name + '.' + extension;

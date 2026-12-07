@@ -5,6 +5,7 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {Resvg} from '@resvg/resvg-js';
+import {PDFArray, PDFDict, PDFDocument, PDFName} from 'pdf-lib';
 import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, delayedRepliesChat, missingReplyChat, generatedImageChat, fence} from './fixtures.mjs';
 import {chatUrl, normalizeSettings} from '../src/common.js';
 
@@ -127,6 +128,40 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.match(pdf.toString('latin1'), /\/Outlines/);
     assert.match(pdf.toString('latin1'), /\/StructTreeRoot/);
     assert.match(pdf.toString('latin1'), /\/Subtype \/Link/);
+    const original = await PDFDocument.load(pdf, {updateMetadata: false});
+    const saveCopy = preview.waitForEvent('download');
+    const chooseSavedPdf = preview.waitForEvent('filechooser');
+    await preview.getByRole('button', {name: 'Fix PDF links for Drive'}).click();
+    await (await chooseSavedPdf).setFiles(resolve(results, 'garden-a4.pdf'));
+    const copy = await saveCopy;
+    assert.equal(copy.suggestedFilename(), 'garden-a4 - Drive.pdf');
+    const drivePath = resolve(results, 'garden-a4-drive.pdf');
+    await copy.saveAs(drivePath);
+    const direct = await PDFDocument.load(await readFile(drivePath), {updateMetadata: false});
+    assert.equal(direct.getPageCount(), original.getPageCount());
+    assert.equal(direct.getTitle(), original.getTitle());
+    const key = name => PDFName.of(name);
+    const links = document => document.getPages().flatMap(page => {
+      const annotations = page.node.Annots();
+      return (annotations?.asArray() || []).map(ref => document.context.lookup(ref));
+    }).filter(item => item instanceof PDFDict && item.get(key('Subtype')) === key('Link'));
+    const originalLinks = links(original);
+    const convertedLinks = links(direct);
+    assert.equal(convertedLinks.length, originalLinks.length);
+    let convertedCount = 0;
+    for (const [index, annotation] of originalLinks.entries()) {
+      const before = annotation.get(key('Dest'));
+      const after = convertedLinks[index].get(key('Dest'));
+      if (before instanceof PDFName && /^message-\d+$/.test(before.decodeText())) {
+        assert.ok(after instanceof PDFArray);
+        assert.equal(after.toString(), original.catalog.lookup(key('Dests'), PDFDict).lookup(before).toString());
+        convertedCount++;
+      } else {
+        assert.equal(after?.toString(), before?.toString());
+        assert.equal(convertedLinks[index].get(key('A'))?.toString(), annotation.get(key('A'))?.toString());
+      }
+    }
+    assert.equal(convertedCount, 2);
     await preview.close();
 
     // ChatGPT creates the conversation URL without replacing the original homepage document.

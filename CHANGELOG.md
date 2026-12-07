@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 · 2026-12-07
+
+- Add **Fix PDF links for Drive** to the PDF preview. It downloads a separate copy with direct page destinations for the table of contents.
+- Check that the compatibility copy keeps the original PDF's pages, metadata, and other links.
+
 ## 1.0.5 · 2026-12-07
 
 - Add full-width blue **You** and green **ChatGPT** headers in Light and Dark exports so turns are easier to spot while scrolling.
