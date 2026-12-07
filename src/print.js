@@ -262,8 +262,8 @@ async function localText(path) {
 }
 
 async function downloadHtml(title, pageCss) {
-  const [printCss, katexCss, fontCss] = await Promise.all([
-    localText('print.css'), localText('vendor/katex.min.css'), localText('vendor/fonts.css')
+  const [printCss, messageCss, katexCss, fontCss] = await Promise.all([
+    localText('print.css'), localText('message.css'), localText('vendor/katex.min.css'), localText('vendor/fonts.css')
   ]);
   const bundledCss = katexCss + '\n' + fontCss;
   const fonts = new Map();
@@ -284,7 +284,8 @@ async function downloadHtml(title, pageCss) {
   policy.httpEquiv = 'Content-Security-Policy';
   policy.content = "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'";
   const style = doc.createElement('style');
-  style.textContent = printCss + '\n' + bundledCss.replace(/url\((fonts\/[^)]+)\)/g, (_, path) => 'url(' + fonts.get(path) + ')')
+  style.textContent = printCss + '\n' + messageCss + '\n'
+    + bundledCss.replace(/url\((fonts\/[^)]+)\)/g, (_, path) => 'url(' + fonts.get(path) + ')')
     + '\n' + pageCss;
   doc.head.prepend(charset, viewport, policy, style);
   doc.body.append(doc.importNode(main, true));

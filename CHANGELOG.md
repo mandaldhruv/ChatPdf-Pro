@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 · 2026-12-07
+
+- Add full-width blue **You** and green **ChatGPT** headers in Light and Dark exports so turns are easier to spot while scrolling.
+- Match the Options preview to the export layout. Print-saver uses outlined cards with unfilled headers.
+
 ## 1.0.4 · 2026-12-06
 
 - Clarify the separate Cover page and Table of contents settings in the popup and Options. Keep clickable question links when you turn off the cover page.

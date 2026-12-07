@@ -9,7 +9,7 @@ const from = path => resolve(root, path);
 const to = path => resolve(output, path);
 const sources = [
   'manifest.json', 'background.js', 'common.js', 'content.js', 'controls.js', 'floating.css',
-  'floating.js', 'media.js', 'markdown.js', 'options.html', 'options.js', 'popup.css', 'popup.html',
+  'floating.js', 'media.js', 'markdown.js', 'message.css', 'options.html', 'options.js', 'popup.css', 'popup.html',
   'popup.js', 'print.css', 'print.html', 'print.js', 'sanitize.js', 'selectors.js', 'store.js'
 ];
 const vendors = {

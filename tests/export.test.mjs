@@ -99,6 +99,10 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     const preview = await openPreview(() => chat.locator('#chatpdf-export-button').click());
     assert.equal(await preview.title(), 'Making a neighborhood rain garden');
     assert.equal(await preview.locator('.message').count(), 4);
+    assert.deepEqual(await preview.locator('.speaker').allTextContents(), ['You', 'ChatGPT', 'You', 'ChatGPT']);
+    assert.deepEqual(await preview.locator('.turn-title').evaluateAll(headers =>
+      headers.slice(0, 2).map(header => getComputedStyle(header).backgroundColor)),
+    ['rgb(48, 79, 165)', 'rgb(23, 97, 79)']);
     assert.equal(await preview.locator('.toc a').count(), 2);
     assert.equal(await preview.locator('a[href="#message-1"]').count(), 1);
     assert.equal(await preview.locator('.message time').count(), 1);
@@ -243,6 +247,8 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       await offline.goto(pathToFileURL(path).href);
       await offline.evaluate(() => document.fonts.ready);
       assert.equal(await offline.locator('.katex').count(), 1);
+      assert.equal(await offline.locator('.turn-title').evaluate(header => getComputedStyle(header).backgroundColor),
+        'rgb(137, 220, 194)');
       const letter = await offline.pdf({path: resolve(results, 'garden-letter-dark.pdf'), preferCSSPageSize: true});
       assert.match(letter.toString('latin1'), /\/MediaBox \[0 0 612 792\]/);
       await offline.close();
@@ -299,6 +305,8 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await worker.evaluate(() => chrome.storage.sync.set({theme: 'saver', hideUser: true, cover: false, toc: false}));
     const paperSaver = await openPreview(() => chat.locator('#chatpdf-export-button').click());
     assert.equal(await paperSaver.locator('img').first().evaluate(node => getComputedStyle(node).filter), 'grayscale(1)');
+    assert.equal(await paperSaver.locator('.turn-title').first().evaluate(header => getComputedStyle(header).backgroundColor),
+      'rgba(0, 0, 0, 0)');
     const fill = await paperSaver.locator('svg[aria-label="Garden cross section"] path[fill]').first()
       .evaluate(node => getComputedStyle(node).fill);
     assert.match(fill, /color\(srgb ([\d.]+) \1 \1\)/);

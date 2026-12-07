@@ -4,14 +4,14 @@
 <h1 align="center">ChatPDF Pro</h1>
 <p align="center">Export ChatGPT conversations to PDF, Markdown, and offline HTML.</p>
 <p align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.4"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.4"></a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.5"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.5"></a>
   <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
   <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
 </p>
 <h3 align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.4/chatpdf-pro-1.0.4.zip">⬇ Download ChatPDF Pro for Chrome</a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.5/chatpdf-pro-1.0.5.zip">⬇ Download ChatPDF Pro for Chrome</a>
 </h3>
-<p align="center"><code>chatpdf-pro-1.0.4.zip</code> · Desktop Chrome 131+</p>
+<p align="center"><code>chatpdf-pro-1.0.5.zip</code> · Desktop Chrome 131+</p>
 <p align="center"><a href="#quick-start">Install with screenshots</a> · <a href="#screenshots">See the extension in action</a></p>
 
 ## Quick start
@@ -20,7 +20,7 @@
 
 ### 1. Download the release ZIP
 
-The download gives you **chatpdf-pro-1.0.4.zip**. On the release page, the same file is under **Assets**. [Download the ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.4/chatpdf-pro-1.0.4.zip)
+The download gives you **chatpdf-pro-1.0.5.zip**. On the release page, the same file is under **Assets**. [Download the ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.5/chatpdf-pro-1.0.5.zip)
 
 [![GitHub release Assets panel highlighting the installable ZIP](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
 
@@ -38,7 +38,7 @@ Type `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**
 
 ### Export your first chat
 
-Check that Chrome shows **ChatPDF Pro 1.0.4** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
+Check that Chrome shows **ChatPDF Pro 1.0.5** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
 
 [![Installed ChatPDF Pro card showing the version and the enabled toggle](assets/readme/install/04-confirm-installation.png)](assets/readme/install/04-confirm-installation.png)
 
@@ -79,7 +79,7 @@ Pick the turns to include and use the same selection for PDF, Markdown, or HTML.
 
 ### PDF output
 
-This university exam-prep example follows six graph algorithm questions and their answers. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click any screenshot to view it full size.
+This university exam-prep example follows six graph algorithm questions and their answers. Blue **You** and green **ChatGPT** headers mark each turn. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click any screenshot to view it full size.
 
 <p align="center">
   <a href="assets/readme/pdf-cover.png"><img src="assets/readme/pdf-cover.png" width="224" alt="Graph Algorithms Exam Prep cover with the conversation details and 12 messages"></a>

@@ -6,6 +6,7 @@
   <title>ChatPDF Pro options</title>
   <link rel="stylesheet" href="vendor/fonts.css">
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="message.css">
   <script type="module" src="options.js"></script>
 </head>
 <body class="options">
@@ -58,13 +59,13 @@
           <p>Conversation overview</p>
         </div>
         <div id="preview-toc" class="preview-toc">Table of contents <span>1. Packing list</span></div>
-        <div id="preview-user" class="preview-turn user-sample">
-          <header><strong>You</strong><time class="preview-time" datetime="2026-01-14T09:10:00">9:10 AM</time></header>
-          <p>What should I pack for a weekend hike?</p>
+        <div id="preview-user" class="message user">
+          <header class="turn-title"><strong class="speaker">You</strong><time class="preview-time" datetime="2026-01-14T09:10:00">9:10 AM</time></header>
+          <div class="message-body">What should I pack for a weekend hike?</div>
         </div>
-        <div class="preview-turn">
-          <header><strong>ChatGPT</strong><time class="preview-time" datetime="2026-01-14T09:11:00">9:11 AM</time></header>
-          <p>Bring a map, enough water, a rain layer, and a headlamp.</p>
+        <div class="message assistant">
+          <header class="turn-title"><strong class="speaker">ChatGPT</strong><time class="preview-time" datetime="2026-01-14T09:11:00">9:11 AM</time></header>
+          <div class="message-body">Bring a map, enough water, a rain layer, and a headlamp.</div>
         </div>
         <div id="preview-source" class="preview-sources">Sources &amp; Links <span>Trail safety guide</span></div>
       </div>
