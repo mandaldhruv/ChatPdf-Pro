@@ -107,7 +107,6 @@ summary span { margin-inline-start: .2rem; color: var(--muted); font-weight: 400
   --sample-accent: #2749bd;
   --sample-muted: #4d5c72;
   --sample-line: #cbd4e6;
-  --message-line: var(--sample-line);
   --sample-size: 11pt;
   --sample-font: Inter, "Segoe UI", system-ui, sans-serif;
   color: var(--sample-ink);

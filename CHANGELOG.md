@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 · 2026-12-07
+
+- Show blue **You** and green **ChatGPT** labels above plain, unboxed conversation text in Light and Dark exports and the Options preview.
+
 ## 1.0.6 · 2026-12-07
 
 - Add **Fix PDF links for Drive** to the PDF preview. It downloads a separate copy with direct page destinations for the table of contents.

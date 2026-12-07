@@ -1,47 +1,29 @@
 .message {
-  --you-bar: #304fa5;
-  --chatgpt-bar: #17614f;
-  --bar-ink: #fff;
-  --you-fill: #eef3ff;
-  margin: 0 0 1em;
-  border: 1px solid var(--message-line, #c8d2e5);
-  border-radius: .45em;
-  box-decoration-break: clone;
+  --you-label: #304fa5;
+  --chatgpt-label: #17614f;
+  margin: 0 0 1.35em;
 }
 [data-theme="dark"] .message {
-  --you-bar: #b3c5ff;
-  --chatgpt-bar: #89dcc2;
-  --bar-ink: #17243e;
-  --you-fill: #233252;
+  --you-label: #b3c5ff;
+  --chatgpt-label: #89dcc2;
 }
 [data-theme="saver"] .message {
-  --you-bar: transparent;
-  --chatgpt-bar: transparent;
-  --bar-ink: #000;
-  --you-fill: transparent;
-  --bar-divider: 1px solid var(--message-line);
+  --you-label: #000;
+  --chatgpt-label: #000;
 }
-.message.user { background: var(--you-fill); }
 .message .turn-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: .2em .65em;
-  margin: 0;
-  padding: .36em .85em;
-  border-radius: .36em .36em 0 0;
-  border-bottom: var(--bar-divider, 0);
-  background: var(--chatgpt-bar);
-  color: var(--bar-ink);
-  font-size: .95em;
+  margin: 0 0 .36em;
+  font-size: 1em;
   line-height: 1.4;
   break-after: avoid;
 }
-.message.user .turn-title { background: var(--you-bar); }
-.message .speaker { font-weight: 750; }
-.message time { color: inherit; font-size: .84em; font-weight: normal; }
-.message-body { padding: .55em .8em .65em; }
-.message.user .message-body { font-weight: 600; }
+.message .speaker { color: var(--chatgpt-label); font-weight: 750; }
+.message.user .speaker { color: var(--you-label); }
+.message time { color: inherit; font-size: .84em; font-weight: normal; opacity: .8; }
 .message-body > :first-child { margin-top: 0; }
 .message-body > :last-child { margin-bottom: 0; }

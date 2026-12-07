@@ -52,7 +52,6 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
   padding: min(5vw, 18mm);
   background: var(--paper);
   color: var(--ink);
-  --message-line: var(--line);
   font: var(--size)/1.58 var(--body-font);
   overflow-wrap: anywhere;
   print-color-adjust: exact;
@@ -107,7 +106,7 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
 .toc { margin-bottom: 2em; }
 .toc ol { padding-inline-start: 1.65em; }
 .toc li, .sources li { margin-bottom: .35em; break-inside: avoid; }
-.export-document .message-notes { font-size: .91em; margin: 0 .9em .7em; color: var(--muted); }
+.export-document .message-notes { font-size: .91em; margin: .4em 0 0; color: var(--muted); }
 .export-document blockquote { border-inline-start: 2px solid var(--line); margin: 1em 0; padding: .12em 0 .12em 1em; }
 .export-document :is(pre, tr, img, svg, blockquote, figure) { break-inside: avoid; }
 .export-document code { font-family: Consolas, "Courier New", monospace; font-size: .9em; background: var(--code); }
