@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.10 · 2026-12-11
+
+- Open a larger message list beside the export settings. Scroll messages independently, see how many are selected, and close the panel without losing your choices. Narrow windows use a stacked layout.
+- Rename the settings button to **Options & Preview PDF**.
+
 ## 1.0.9 · 2026-12-11
 
 - Reuse the current selection for up to two minutes to avoid scrolling twice. Refresh the capture when messages change or media needs another pass.
