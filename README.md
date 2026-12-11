@@ -81,20 +81,24 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 
 ## Screenshots
 
-[![Operating Systems exam prep showing a selected question and answer in ChatPDF Pro, with a PDF diagram of the Ready, Running, and Blocked process states](assets/readme/chatpdf-pro-hero.png)](assets/readme/chatpdf-pro-hero.png)
+### Choose which messages to export
 
-### Message selection
-
-Open **Select messages**, check the turns you want, then choose PDF, Markdown, or HTML. The extension can reuse the scan for up to two minutes in the same tab. If the chat changes, an image needs reloading, or the selection expires, it reads the chat again.
+1. Open **Select messages**. The popup expands to show a scrollable list beside your export settings. On narrow screens, the list appears below them.
+2. Use **Clear** to start with nothing selected, then check the messages you want. In this example, **2 of 4** means the first question and its answer will be exported.
+3. Choose **Export this chat to PDF**, **Markdown**, or **HTML**. You can also close the list with **×** and keep your picks while the popup stays open.
 
 <p align="center">
-  <a href="assets/readme/message-selection-light.png"><img src="assets/readme/message-selection-light.png" width="310" alt="Light popup with two of four conversation turns selected and PDF, Markdown, and HTML export buttons"></a>
-  <a href="assets/readme/message-selection-dark.png"><img src="assets/readme/message-selection-dark.png" width="310" alt="Dark popup showing the same turn selection and export controls"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/message-selection-dark.png">
+    <img src="assets/readme/message-selection-light.png" width="796" alt="ChatPDF Pro with PDF settings on the left and the first question and answer checked in the message panel on the right">
+  </picture>
 </p>
+
+The extension can reuse your selection for up to two minutes in the same tab. It may scan again if the chat changes, an image needs reloading, or the selection expires.
 
 ### PDF output
 
-This university exam-prep example follows six graph algorithm questions and their answers. Blue **You** and green **ChatGPT** header strips mark each turn above plain conversation text. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click any screenshot to view it full size.
+This university exam-prep example follows six graph algorithm questions and their answers. Blue **You** and green **ChatGPT** header strips mark each turn above plain conversation text. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click a PDF page to view it full size.
 
 <p align="center">
   <a href="assets/readme/pdf-cover.png"><img src="assets/readme/pdf-cover.png" width="224" alt="Graph Algorithms Exam Prep cover with the conversation details and 12 messages"></a>
