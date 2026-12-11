@@ -29,7 +29,10 @@ function refresh() {
   const keys = selectedKeys();
   for (const button of buttons) button.disabled = busy || !chatUrl(tab?.url) || keys?.length === 0;
   $('select-all').disabled = $('select-none').disabled = busy || !items.length;
-  $('count').textContent = keys ? '(' + keys.length + ')' : '';
+  const total = controls.settings.hideUser ? items.filter(item => item.role !== 'user').length : items.length;
+  const count = keys ? keys.length + ' of ' + total : '';
+  $('count').textContent = count;
+  $('selection-count').textContent = count ? count + ' selected' : '';
   for (const input of list.querySelectorAll('input')) {
     input.checked = selected.has(input.value);
     input.disabled = busy || (controls.settings.hideUser && input.dataset.role === 'user');
@@ -66,12 +69,14 @@ async function loadMessages() {
       const text = document.createElement('span');
       const speaker = document.createElement('strong');
       speaker.textContent = item.role === 'user' ? 'You' : 'ChatGPT';
-      text.append(speaker, ' ' + (item.snippet || 'Image or attachment'));
+      const snippet = item.snippet || 'Image or attachment';
+      const excerpt = snippet.length >= 110 ? snippet.replace(/\s+\S*$/, '') + '…' : snippet;
+      text.append(speaker, ' ' + excerpt);
       label.append(checkbox, text);
       fragment.append(label);
     }
     list.replaceChildren(fragment);
-    $('selection-status').textContent = items.length + ' messages found.';
+    $('selection-status').textContent = '';
     say('Choose a format to export.');
   } catch (error) {
     $('selection-status').textContent = error.message;
@@ -99,7 +104,22 @@ async function exportChat(format) {
   }
 }
 
-selection.addEventListener('toggle', loadMessages);
+function closePicker() {
+  selection.open = false;
+  selection.querySelector('summary').focus();
+}
+$('close-picker').addEventListener('click', closePicker);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && selection.open) {
+    event.preventDefault();
+    closePicker();
+  }
+});
+selection.addEventListener('toggle', () => {
+  if (!selection.open) return;
+  $('close-picker').focus({preventScroll: true});
+  loadMessages();
+});
 list.addEventListener('change', ({target}) => {
   if (target.checked) selected.add(target.value);
   else selected.delete(target.value);
