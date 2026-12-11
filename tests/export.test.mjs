@@ -260,6 +260,10 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await popup.locator('#select-none').click();
     assert.equal(await popup.locator('#pdf').isDisabled(), true);
     await popup.locator('#messages input').nth(1).check();
+    await chat.evaluate(() => {
+      window.exportScrolls = 0;
+      document.addEventListener('scroll', () => window.exportScrolls++, true);
+    });
 
     const downloadFor = async (format, syntax) => {
       const pending = new Promise((resolve, reject) => {
@@ -305,6 +309,12 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       assert.match(letter.toString('latin1'), /\/MediaBox \[0 0 612 792\]/);
       await offline.close();
     });
+    assert.equal(await chat.evaluate(() => window.exportScrolls), 0);
+    await chat.locator('[data-message-id="second"] h2').evaluate(node => { node.textContent = 'Updated answer'; });
+    const updated = await openPreview(() => popup.locator('#pdf').click());
+    assert.equal(await updated.locator('.message').count(), 1);
+    assert.match(await updated.locator('.message-body').innerText(), /Updated answer/);
+    await updated.close();
     await popup.close();
 
     const options = await context.newPage();
@@ -391,6 +401,31 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     });
     assert.deepEqual(roundTrip, {encrypted: true, equal: true});
     await long.close();
+    // Only twelve turns are mounted at once. Export both ends without scrolling again.
+    await worker.evaluate(() => chrome.storage.sync.set({hideUser: false}));
+    const picker = await context.newPage();
+    await picker.addInitScript(() => {
+      const query = chrome.tabs?.query;
+      if (query) chrome.tabs.query = () => query.call(chrome.tabs, {url: 'https://chatgpt.com/c/long'});
+    });
+    await picker.goto(origin + '/src/popup.html');
+    await picker.locator('#selection summary').click();
+    // A real action popup leaves the chat in front. Background tabs throttle virtual rendering.
+    await chat.bringToFront();
+    const choices = picker.locator('#messages input');
+    await choices.nth(519).waitFor({state: 'attached', timeout: 100_000});
+    await picker.locator('#select-none').click();
+    await choices.first().check();
+    await choices.last().check();
+    await chat.evaluate(() => {
+      window.exportScrolls = 0;
+      document.addEventListener('scroll', () => window.exportScrolls++, true);
+    });
+    const picked = await openPreview(() => picker.locator('#pdf').click());
+    assert.deepEqual(await picked.locator('.message-body').allTextContents(), ['Fixture message 1', 'Fixture message 520']);
+    assert.equal(await chat.evaluate(() => window.exportScrolls), 0);
+    await picked.close();
+    await picker.close();
     await writeFile(resolve(results, 'browser-verified.txt'), 'Chrome integration checks passed.\n');
   } finally {
     await context?.close();
