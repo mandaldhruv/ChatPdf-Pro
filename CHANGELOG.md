@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9 · 2026-12-11
+
+- Reuse the current selection for up to two minutes to avoid scrolling twice. Refresh the capture when messages change or media needs another pass.
+- Find the sample document through **Options & preview**. Its settings and preview now update when the popup changes while the tab is open.
+
 ## 1.0.8 · 2026-12-11
 
 - Install directly from either GitHub’s main branch ZIP or the release ZIP. Both include the manifest, icons, fonts and libraries.
