@@ -47,5 +47,12 @@ chrome.permissions.onRemoved.addListener(() => refreshPermission().catch(showErr
 bindSettings(document.getElementById('settings'), settings => {
   renderPreview(settings);
   saved('Settings saved.');
-}, showError).then(({settings}) => renderPreview(settings), showError);
+}, showError).then(({settings, refresh}) => {
+  renderPreview(settings);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync' || !Object.keys(changes).some(key =>
+      Object.hasOwn(settings, key) && settings[key] !== changes[key].newValue)) return;
+    refresh().then(() => renderPreview(settings), showError);
+  });
+}, showError);
 refreshPermission().then(() => { external.disabled = false; }, showError);

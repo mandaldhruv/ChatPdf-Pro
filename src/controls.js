@@ -2,13 +2,16 @@ import {getSettings} from './common.js';
 
 export async function bindSettings(form, onChange, onError) {
   const settings = await getSettings();
-  for (const control of form.elements) {
-    if (!Object.hasOwn(settings, control.name)) continue;
-    if (control.type === 'checkbox') control.checked = settings[control.name];
-    else control.value = settings[control.name];
-  }
   const pageBreaks = form.elements.namedItem('newPagePerQuestion');
-  if (pageBreaks) pageBreaks.disabled = settings.hideUser;
+  function populate() {
+    for (const control of form.elements) {
+      if (!Object.hasOwn(settings, control.name)) continue;
+      if (control.type === 'checkbox') control.checked = settings[control.name];
+      else control.value = settings[control.name];
+    }
+    if (pageBreaks) pageBreaks.disabled = settings.hideUser;
+  }
+  populate();
   let saving = Promise.resolve();
   form.addEventListener('change', ({target}) => {
     if (!Object.hasOwn(settings, target.name)) return;
@@ -19,5 +22,13 @@ export async function bindSettings(form, onChange, onError) {
     saving = saving.catch(() => {}).then(() => chrome.storage.sync.set({[target.name]: value}));
     saving.then(() => onChange?.(settings), onError);
   });
-  return {settings, waitForSave: () => saving};
+  async function refresh() {
+    const pending = saving;
+    await pending;
+    const latest = await getSettings();
+    if (pending !== saving) return;
+    Object.assign(settings, latest);
+    populate();
+  }
+  return {settings, waitForSave: () => saving, refresh};
 }
