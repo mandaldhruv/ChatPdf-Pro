@@ -254,12 +254,25 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       }
       await sections.close();
     }
+    await popup.setViewportSize({width: 796, height: 510});
     await popup.locator('#selection summary').click();
     await popup.locator('#messages input').first().waitFor();
     assert.equal(await popup.locator('#messages input').count(), 4);
+    const panel = await popup.locator('#picker').boundingBox();
+    const settings = await popup.locator('#settings').boundingBox();
+    assert.ok(panel.x >= settings.x + settings.width && panel.width > 400 && panel.height >= 490);
+    assert.equal(await popup.locator('#selection-count').innerText(), '4 of 4 selected');
+    await popup.locator('#close-picker').click();
+    assert.equal(await popup.locator('#picker').isVisible(), false);
+    await popup.locator('#selection summary').click();
     await popup.locator('#select-none').click();
     assert.equal(await popup.locator('#pdf').isDisabled(), true);
     await popup.locator('#messages input').nth(1).check();
+    assert.equal(await popup.locator('#count').textContent(), '1 of 4');
+    await popup.keyboard.press('Escape');
+    assert.equal(await popup.locator('#selection summary').evaluate(node => node === document.activeElement), true);
+    await popup.locator('#selection summary').click();
+    assert.equal(await popup.locator('#messages input:checked').count(), 1);
     await chat.evaluate(() => {
       window.exportScrolls = 0;
       document.addEventListener('scroll', () => window.exportScrolls++, true);
@@ -422,7 +435,10 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await choices.nth(519).waitFor({state: 'attached', timeout: 100_000});
     await picker.locator('#select-none').click();
     await choices.first().check();
+    const exportTop = (await picker.locator('#pdf').boundingBox()).y;
     await choices.last().check();
+    assert.ok(await picker.locator('#messages').evaluate(list => list.scrollTop > 0));
+    assert.equal((await picker.locator('#pdf').boundingBox()).y, exportTop);
     await chat.evaluate(() => {
       window.exportScrolls = 0;
       document.addEventListener('scroll', () => window.exportScrolls++, true);
