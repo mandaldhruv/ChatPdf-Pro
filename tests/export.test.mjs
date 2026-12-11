@@ -315,10 +315,16 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.equal(await updated.locator('.message').count(), 1);
     assert.match(await updated.locator('.message-body').innerText(), /Updated answer/);
     await updated.close();
+    const opening = context.waitForEvent('page');
+    await popup.getByRole('button', {name: 'Options & preview'}).click();
+    const options = await opening;
+    await options.locator('#theme-preview[data-theme="dark"]').waitFor();
+    await popup.locator('select[name="theme"]').selectOption('light');
+    await options.locator('#theme-preview[data-theme="light"]').waitFor();
+    assert.equal(await options.locator('select[name="theme"]').inputValue(), 'light');
+    await popup.locator('select[name="theme"]').selectOption('dark');
+    await options.locator('#theme-preview[data-theme="dark"]').waitFor();
     await popup.close();
-
-    const options = await context.newPage();
-    await options.goto(origin + '/src/options.html');
     assert.equal(await options.locator('select[name="paper"]').inputValue(), 'Letter');
     assert.equal(await options.locator('#theme-preview').getAttribute('data-theme'), 'dark');
     await options.locator('select[name="fontFamily"]').selectOption('serif');
