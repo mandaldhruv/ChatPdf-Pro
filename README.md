@@ -102,9 +102,11 @@ This university exam-prep example follows six graph algorithm questions and thei
   <a href="assets/readme/pdf-dark.png"><img src="assets/readme/pdf-dark.png" width="224" alt="Dark PDF page with a worked Dijkstra equation and a weighted graph highlighting the shortest route"></a>
 </p>
 
-### Live Options preview
+### Preview your settings
 
-See how the theme, font, and document sections will look while you adjust your defaults.
+Click **Options & preview** at the top right of the extension popup. In the new tab, look for **Document preview** on the right, or scroll below the settings on narrow screens. Change the theme, font, or cover page to see the sample update.
+
+The preview uses a sample conversation. To see your own chat with page breaks, choose **Export this chat to PDF** and review Chrome’s print preview before saving.
 
 [![Options page with formatting controls on the left and a live dark document preview on the right](assets/store/options-1280x800.png)](assets/store/options-1280x800.png)
 
