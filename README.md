@@ -59,9 +59,11 @@ If you extracted the new ZIP to a **new folder**, turn off the older ChatPDF Pro
 
 </details>
 
-### Open contents links in Google Drive on mobile
+### PDF links in Google Drive on mobile
 
 Leave **Table of contents** checked and save the PDF from Chrome. In the ChatPDF Pro preview, click **Fix PDF links for Drive** and select the PDF you just saved. Upload the new **- Drive.pdf** copy to Google Drive. This copy uses direct page links and is created locally in Chrome.
+
+### Keyboard shortcut
 
 Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on macOS to export with the default keyboard shortcut. To assign another shortcut, open `chrome://extensions/shortcuts`.
 
@@ -69,7 +71,7 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 
 - **Choose what to keep.** Export the whole conversation, select individual messages, or hide your prompts. Works with open chats and ChatGPT share links.
 - **Keep the details.** Preserve supported equations, syntax-highlighted code, tables, links, images, vector charts, and open Canvas content.
-- **Give each question its own page.** Enable **Start each question on a new page** in the popup or Options. Each question starts on a fresh PDF page and its answer follows below, continuing as needed. Leave it off for a continuous layout. This setting is unavailable when you hide your messages.
+- **Give each question its own page.** Enable **Start each question on a new page** in the popup or **Options & Preview PDF**. Each question starts on a fresh PDF page and its answer follows below, continuing as needed. Leave it off for a continuous layout. This setting is unavailable when you hide your messages.
 - **Lay out the document.** Choose A4 or Letter, Light, Dark, or Print-saver. Use **Cover page** for a separate title sheet and **Table of contents** for clickable links to your questions. You can keep either one, both, or neither.
 - **Export from the chat.** Use the toolbar popup, right-click menu, keyboard shortcut, or optional floating button.
 
@@ -108,7 +110,7 @@ This university exam-prep example follows six graph algorithm questions and thei
 
 ### Preview your settings
 
-Click **Options & preview** at the top right of the extension popup. In the new tab, look for **Document preview** on the right, or scroll below the settings on narrow screens. Change the theme, font, or cover page to see the sample update.
+Click **Options & Preview PDF** at the top right of the extension popup. In the new tab, look for **Document preview** on the right, or scroll below the settings on narrow screens. Change the theme, font, or cover page to see the sample update.
 
 The preview uses a sample conversation. To see your own chat with page breaks, choose **Export this chat to PDF** and review Chrome’s print preview before saving.
 
@@ -118,7 +120,7 @@ The preview uses a sample conversation. To see your own chat with page breaks, c
 
 Conversation content is processed on your device. Chrome sync stores formatting and interface preferences. External HTTPS image access is optional and is used during export to retrieve images referenced by the chat. [Read the privacy policy](PRIVACY.md)
 
-## Build from source
+## Build from source (developers only)
 
 Use Node.js **22 or newer**.
 
@@ -154,7 +156,7 @@ The Chromium tests use sample conversations, including a virtualized chat with 5
 <details>
 <summary>Why is an image or attachment missing?</summary>
 
-Refresh the chat to renew expired image URLs. If a picture is hosted elsewhere, enable external HTTPS images in Options. Images Chrome cannot retrieve appear with alt text and a link when available. Attachments include the names and links ChatGPT exposes on the page.
+Refresh the chat to renew expired image URLs. If a picture is hosted elsewhere, open **Options & Preview PDF** and enable external HTTPS images. Images Chrome cannot retrieve appear with alt text and a link when available. Attachments include the names and links ChatGPT exposes on the page.
 
 </details>
 
@@ -179,11 +181,13 @@ Chrome or the operating system can reserve key combinations. Assign a free combi
 
 </details>
 
+## Roadmap
+
+We plan to expand support for ChatGPT and Canvas layouts, improve attachment and citation handling, and add more languages.
+
 ## Contributing
 
 Keep ChatGPT DOM selectors in [src/selectors.js](src/selectors.js) and use Conventional Commit messages.
-
-The roadmap includes more ChatGPT and Canvas layout fixtures, broader citation and attachment coverage, and localization.
 
 [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
