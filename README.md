@@ -18,12 +18,11 @@
 
 **Download → Extract → Load unpacked**
 
-### 1. Download either ZIP
+### 1. Download ZIP
 
-- **Stable release** · [Download chatpdf-pro-1.0.10.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.10/chatpdf-pro-1.0.10.zip) for the extension alone.
-- **Latest code** · On the repository’s **main** branch, click **Code → Download ZIP**. This includes the extension and project files.
+- **Latest code** · On the repository’s **main** branch, click **Code → Download ZIP**. This includes the extension and project files. OR click [Download chatpdf-pro-1.0.9.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.9/chatpdf-pro-1.0.9.zip) to download
 
-Both work directly in Chrome after extraction. No build or terminal needed.
+This work directly in Chrome after extraction. No build or terminal needed.
 
 [![GitHub release Assets panel highlighting the installable ZIP](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
 
