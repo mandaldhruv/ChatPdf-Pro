@@ -85,10 +85,10 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 
 ### Message selection
 
-Pick the turns to include and use the same selection for PDF, Markdown, or HTML. The popup follows Chrome’s light or dark appearance.
+Open **Select messages**, check the turns you want, then choose PDF, Markdown, or HTML. The extension can reuse the scan for up to two minutes in the same tab. If the chat changes, an image needs reloading, or the selection expires, it reads the chat again.
 
 <p align="center">
-  <a href="assets/readme/message-selection-light.png"><img src="assets/readme/message-selection-light.png" width="310" alt="Light popup with three of four conversation turns selected and PDF, Markdown, and HTML export buttons"></a>
+  <a href="assets/readme/message-selection-light.png"><img src="assets/readme/message-selection-light.png" width="310" alt="Light popup with two of four conversation turns selected and PDF, Markdown, and HTML export buttons"></a>
   <a href="assets/readme/message-selection-dark.png"><img src="assets/readme/message-selection-dark.png" width="310" alt="Dark popup showing the same turn selection and export controls"></a>
 </p>
 
