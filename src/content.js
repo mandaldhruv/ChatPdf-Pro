@@ -226,6 +226,21 @@
     }
   }
 
+  function* keyedRows(rows) {
+    const repetitions = new Map();
+    for (const {node, role, turn, id} of rows) {
+      const turnKey = turn.getAttribute('data-turn-id') || turn.getAttribute('data-testid');
+      const messageId = id || node.getAttribute('data-message-id') || turn.getAttribute('data-message-id') || turn.id;
+      const anonymous = role === 'assistant' && !messageId && !turnKey;
+      const signature = role + ':' + (messageId || turnKey ||
+        (anonymous && anonymousReplies.get(node)) || stableHash(clean(node.textContent)));
+      const seen = repetitions.get(signature) || 0;
+      repetitions.set(signature, seen + 1);
+      const key = signature + (seen ? ':' + seen : '');
+      yield {node, role, turn, key, turnKey, anonymous, signature};
+    }
+  }
+
   async function scan(url, listOnly, selected) {
     requireCurrentChat(url);
     const loadDeadline = performance.now() + 6500;
@@ -254,19 +269,10 @@
     async function collect(rows, direction = 1) {
       const keys = [];
       const visiblePending = [];
-      const repetitions = new Map();
       const bounds = viewport();
       let snapshots = 0;
-      for (const {node, role, turn, id} of rows) {
+      for (const {node, role, turn, key, turnKey, anonymous, signature} of keyedRows(rows)) {
         const snippet = clean(node.textContent).slice(0, 110);
-        const turnKey = turn.getAttribute('data-turn-id') || turn.getAttribute('data-testid');
-        const messageId = id || node.getAttribute('data-message-id') || turn.getAttribute('data-message-id') || turn.id;
-        const anonymous = role === 'assistant' && !messageId && !turnKey;
-        const signature = role + ':' + (messageId || turnKey ||
-          (anonymous && anonymousReplies.get(node)) || stableHash(clean(node.textContent)));
-        const seen = repetitions.get(signature) || 0;
-        repetitions.set(signature, seen + 1);
-        const key = signature + (seen ? ':' + seen : '');
         keys.push(key);
         model = node.getAttribute('data-message-model-slug') || turn.getAttribute('data-model-slug') || model;
         const previous = records.get(key);
@@ -274,7 +280,7 @@
         const rank = Number(turn.getAttribute('data-message-index') ?? turnKey?.match(/conversation-turn-(\d+)$/)?.[1] ?? NaN);
         const message = {key, role, snippet, timestamp: timestamp(node) || timestamp(turn), rank};
         const checkReply = role === 'assistant' && (!selected || selected.has(key));
-        if (checkReply || (!listOnly && (!selected || selected.has(key)))) {
+        if (!selected || selected.has(key)) {
           const loading = checkReply && (matches(turn, s.pendingReply) || matches(node, s.pendingReply)
             || first(node, s.pendingReply));
           // Keep the last usable snapshot if a virtualized reply becomes a shell again.
@@ -424,13 +430,75 @@
     return {meta: {...metadata(url), model, date: times[0] || now, dateKind: times.length ? 'Conversation date' : 'Exported', exportedAt: now}, items};
   }
 
-  async function capture(request) {
-    const selected = Array.isArray(request.selected) ? new Set(request.selected) : null;
-    const {meta, items} = await scan(request.url, request.listOnly, selected);
-    if (request.listOnly) {
-      return {meta, items: items.map(({key, role, snippet}) => ({key, role, snippet}))};
+  // Keep one selection in this isolated document only. Never send full turns to the popup.
+  let selection;
+  function clearSelection() {
+    clearTimeout(selection?.timer);
+    selection = undefined;
+  }
+  window.addEventListener('pagehide', clearSelection);
+
+  function rememberSelection(token, meta, items) {
+    const lifetime = 120_000;
+    const mounted = [...keyedRows(entries())].map(row => row.key);
+    selection = {token, meta, items, mounted, expires: performance.now() + lifetime,
+      timer: setTimeout(clearSelection, lifetime)};
+  }
+
+  function reuseSelection(request, selected) {
+    const saved = selection;
+    if (!saved || !selected || request.selectionToken !== saved.token || request.url !== saved.meta.url ||
+        performance.now() >= saved.expires || first(document, s.busy)) return;
+    const rows = [...keyedRows(entries())];
+    if (!rows.length || rows.length !== saved.mounted.length) return;
+    const records = new Map(saved.items.map(item => [item.key, item]));
+    const mounted = new Map();
+    for (const [i, row] of rows.entries()) {
+      const {key, node, turn} = row;
+      if (key !== saved.mounted[i] || records.get(key)?.text !== node.textContent ||
+          matches(turn, s.pendingReply) || matches(node, s.pendingReply) || first(node, s.pendingReply)) return;
+      mounted.set(key, row);
     }
-    const chosen = items.filter(item => item.capture && (!request.hideUser || item.role !== 'user'));
+    for (const key of selected) {
+      const item = records.get(key);
+      if (!item?.capture || item.needsMedia ||
+          (!mounted.has(key) && item.capture.media.some(image => image.source.startsWith('blob:')))) return;
+    }
+    // Materialization consumes fragments. Keep the original intact for another format.
+    const items = saved.items.filter(item => selected.has(item.key)).map(item => {
+      const row = mounted.get(item.key);
+      if (row && (item.capture.media.length || first(row.node, s.media) || row.node.querySelector('a'))) {
+        return {...item, capture: captureBody(row.node, item.key),
+          attachments: attachmentList(row.turn), citations: citations(row.turn)};
+      }
+      return {...item, capture: {...item.capture, fragment: item.capture.fragment.cloneNode(true)}};
+    });
+    const now = new Date().toISOString();
+    const meta = {...saved.meta, ...metadata(request.url), exportedAt: now};
+    if (meta.dateKind === 'Exported') meta.date = now;
+    return {meta, items};
+  }
+
+  async function capture(request) {
+    requireCurrentChat(request.url);
+    const selected = Array.isArray(request.selected) ? new Set(request.selected) : null;
+    if (request.listOnly) {
+      clearSelection();
+      const {meta, items} = await scan(request.url, true, null);
+      // Give virtualized lists time to restore the original viewport after scrolling.
+      await delay(80);
+      requireCurrentChat(request.url);
+      rememberSelection(request.token, meta, items);
+      return {meta, selectionToken: request.token, items: items.map(({key, role, snippet}) => ({key, role, snippet}))};
+    }
+    const cached = reuseSelection(request, selected);
+    if (selected && !cached) {
+      clearSelection();
+      progress('Refreshing selected messages…');
+    }
+    const {meta, items} = cached || await scan(request.url, false, selected);
+    const chosen = items.filter(item => item.capture && (!selected || selected.has(item.key))
+      && (!request.hideUser || item.role !== 'user'));
     if (!chosen.length) throw new Error('No messages match your selection. Choose at least one message to export.');
     if (selected && [...selected].some(key => !items.some(item => item.key === key))) {
       throw new Error('Some selected messages changed. Reopen message selection and try again.');

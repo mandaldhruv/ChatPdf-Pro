@@ -41,13 +41,13 @@ function requireChat(tab) {
   return url;
 }
 
-async function run(tab, format, selected) {
+async function run(tab, format, selected, selectionToken) {
   const url = requireChat(tab);
   if (jobs.has(tab.id)) throw new Error('An export is already running for this chat.');
   const listOnly = format === 'list';
   const job = {token: crypto.randomUUID(), chunks: [], external: false, format};
   jobs.set(tab.id, job);
-  report(tab.id, listOnly ? 'Finding messages…' : 'Reading the conversation…', '…');
+  report(tab.id, listOnly ? 'Finding messages…' : selected ? 'Preparing selected messages…' : 'Reading the conversation…', '…');
   try {
     await ready();
     await pruneExports();
@@ -58,7 +58,7 @@ async function run(tab, format, selected) {
     });
     job.documentId = documentId;
     const reply = await chrome.tabs.sendMessage(tab.id, {
-      kind: 'capture-chat', token: job.token, url, listOnly, selected,
+      kind: 'capture-chat', token: job.token, url, listOnly, selected, selectionToken,
       hideUser: settings.hideUser, external: job.external
     }, {documentId});
     if (!reply || reply.error) throw new Error(reply?.error || 'The chat closed during export.');
@@ -177,7 +177,12 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }
   if (sender.url !== chrome.runtime.getURL('src/popup.html') || message.kind !== 'start-export') return;
   if (!['pdf', 'md', 'html', 'list'].includes(message.format)) return;
-  chrome.tabs.get(message.tabId).then(tab => run(tab, message.format, message.selected))
+  chrome.tabs.get(message.tabId).then(tab => {
+    if (message.selected && message.selectionUrl !== requireChat(tab)) {
+      throw new Error('The conversation changed. Reopen message selection in the intended chat.');
+    }
+    return run(tab, message.format, message.selected, message.selectionToken);
+  })
     .then(result => respond({result}), error => respond({error: error.message}));
   return true;
 });

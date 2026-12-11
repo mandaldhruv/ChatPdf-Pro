@@ -10,6 +10,7 @@ let tab;
 let controls;
 let busy = false;
 let selected = null;
+let selectionToken;
 let items = [];
 
 function say(text, state = 'idle') {
@@ -37,7 +38,7 @@ function refresh() {
 
 async function request(format) {
   const response = await chrome.runtime.sendMessage({
-    kind: 'start-export', tabId: tab.id, format,
+    kind: 'start-export', tabId: tab.id, format, selectionToken, selectionUrl: chatUrl(tab.url),
     selected: format === 'list' ? null : selectedKeys()
   });
   if (!response?.result) throw new Error(response?.error || 'The export session ended. Try again.');
@@ -52,6 +53,7 @@ async function loadMessages() {
   say('Finding messages…', 'busy');
   try {
     const result = await request('list');
+    selectionToken = result.selectionToken;
     items = result.items;
     selected = new Set(items.map(item => item.key));
     const fragment = document.createDocumentFragment();
@@ -84,7 +86,7 @@ async function exportChat(format) {
   if (busy) return;
   busy = true;
   refresh();
-  say('Reading the conversation…', 'busy');
+  say(selected ? 'Preparing selected messages…' : 'Reading the conversation…', 'busy');
   try {
     await controls.waitForSave();
     await request(format);
