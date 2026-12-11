@@ -158,6 +158,7 @@ summary span { margin-inline-start: .2rem; color: var(--muted); font-weight: 400
   .options-layout { grid-template-columns: 1fr; gap: .75rem; }
 }
 @media (max-width: 410px) {
+  .popup .masthead button { white-space: normal; }
   .popup .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .popup .settings-grid label { grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 1.5fr); align-items: center; }
 }
