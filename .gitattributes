@@ -1,0 +1,4 @@
+vendor/** -text linguist-vendored
+vendor/TSLib-LICENSE whitespace=cr-at-eol
+icons/*.png binary
+src/fonts.css text eol=lf

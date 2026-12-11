@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChatPDF Pro",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Export ChatGPT conversations as printable PDFs, Markdown, or self-contained HTML.",
   "minimum_chrome_version": "131",
   "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
@@ -11,10 +11,10 @@
     "https://*.oaiusercontent.com/*"
   ],
   "optional_host_permissions": ["https://*/*"],
-  "background": {"service_worker": "background.js", "type": "module"},
+  "background": {"service_worker": "src/background.js", "type": "module"},
   "action": {
     "default_title": "ChatPDF Pro",
-    "default_popup": "popup.html",
+    "default_popup": "src/popup.html",
     "default_icon": {"16": "icons/icon16.png", "32": "icons/icon32.png"}
   },
   "icons": {
@@ -23,11 +23,11 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "options_ui": {"page": "options.html", "open_in_tab": true},
+  "options_ui": {"page": "src/options.html", "open_in_tab": true},
   "content_scripts": [{
     "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
-    "js": ["floating.js"],
-    "css": ["floating.css"]
+    "js": ["src/floating.js"],
+    "css": ["src/floating.css"]
   }],
   "commands": {
     "export-pdf": {

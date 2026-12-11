@@ -3,6 +3,7 @@
   --ink: #172540;
   --muted: #4d5c72;
   --paper: #fff;
+  --dark-paper: #171f33;
   --surface: #eff3ff;
   --code: #f1f4fa;
   --line: #c8d2e5;
@@ -62,7 +63,7 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
 .export-document[data-font="mono"] { --body-font: Consolas, "Courier New", monospace; --display-font: var(--body-font); }
 .export-document[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #171f33;
+  --paper: var(--dark-paper);
   --surface: #232e49;
   --code: #242d42;
   --line: #7384aa;
@@ -93,6 +94,8 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
 .export-document h3 { font-size: 1.18em; }
 .export-document h4 { font-size: 1.13em; }
 .export-document :is(h5,h6) { font-size: 1.04em; }
+.message-body :is(h2, h3, h4, h5, h6) { margin: 1em 0 .45em; }
+.message-body > :is(h2, h3, h4, h5, h6):first-child { margin-top: 0; }
 .export-document :is(p, ul, ol, dl) { margin: .6em 0; orphans: 3; widows: 3; }
 .export-document a { color: var(--link); text-underline-offset: .16em; }
 .export-document a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -147,15 +150,18 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
 .sources ol { padding-inline-start: 1.65em; }
 .sources { margin-top: 1.5em; }
 @media print {
-  html, body { background: white; }
+  /* Keep the document title with the first question when there is no contents page. */
+  .question-pages :is(.toc, .message) ~ .message.user { break-before: page; }
+  html { background: white; print-color-adjust: exact; }
+  html:has(.export-document[data-theme="dark"]) { page: dark-export; background: var(--dark-paper); }
+  body { background: transparent; }
   .toolbar { display: none; }
-  .export-document { max-width: none; min-height: 0; padding: 0; margin: 0; }
-  .export-document[data-theme="dark"] { padding: 5mm; box-decoration-break: clone; }
+  .export-document { max-width: none; min-height: 0; padding: 0; margin: 0; background: transparent; }
   .cover { padding-top: 35mm; break-after: page; }
   .export-document .katex-display { overflow: visible; }
 }
 @page {
-  margin: 17mm 18mm 18mm;
+  margin: 10mm 12mm 11mm;
   @top-left { font: 8pt "Segoe UI", sans-serif; color: #414d61; }
   @bottom-left { font: 7pt "Segoe UI", sans-serif; color: #414d61; }
   @bottom-right {
@@ -163,6 +169,12 @@ body { margin: 0; background: #e8edf6; color: var(--ink); }
     font: 8pt "Segoe UI", sans-serif;
     color: #414d61;
   }
+}
+@page dark-export {
+  background: var(--dark-paper);
+  @top-left { color: #c9d4e9; }
+  @bottom-left { color: #c9d4e9; }
+  @bottom-right { color: #c9d4e9; }
 }
 @media (max-width: 500px) {
   .cover dl div { grid-template-columns: 1fr; gap: .1em; }

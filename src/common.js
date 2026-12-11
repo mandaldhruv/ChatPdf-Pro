@@ -8,6 +8,7 @@ export const defaults = Object.freeze({
   toc: true,
   cover: true,
   hideUser: false,
+  newPagePerQuestion: false,
   floating: false
 });
 

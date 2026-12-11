@@ -10,8 +10,8 @@ import {sharedChat, virtualChat, modernSharedChat, modernKeyedChat, delayedRepli
 import {chatUrl, normalizeSettings} from '../src/common.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const dist = resolve(root, 'dist');
-const results = resolve(root, 'test-results');
+const dist = resolve(root, process.env.CHATPDF_TEST_EXTENSION || 'dist');
+const results = resolve(root, 'test-results', process.env.CHATPDF_TEST_OUTPUT || '.');
 const workspaceBrowser = resolve(root, '.browser-cache');
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(workspaceBrowser)) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = workspaceBrowser;
@@ -39,7 +39,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       args: ['--disable-extensions-except=' + dist, '--load-extension=' + dist]
     });
     await context.addInitScript(() => {
-      if (location.protocol === 'chrome-extension:' && location.pathname === '/print.html') {
+      if (location.protocol === 'chrome-extension:' && location.pathname === '/src/print.html') {
         window.print = () => { window.printInvoked = true; };
       }
     });
@@ -101,10 +101,12 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.equal(await preview.title(), 'Making a neighborhood rain garden');
     assert.equal(await preview.locator('.message').count(), 4);
     assert.deepEqual(await preview.locator('.speaker').allTextContents(), ['You', 'ChatGPT', 'You', 'ChatGPT']);
-    assert.deepEqual(await preview.locator('.speaker').evaluateAll(labels =>
-      labels.slice(0, 2).map(label => getComputedStyle(label).color)),
+    assert.deepEqual(await preview.locator('.turn-title').evaluateAll(labels =>
+      labels.slice(0, 2).map(label => getComputedStyle(label).backgroundColor)),
     ['rgb(48, 79, 165)', 'rgb(23, 97, 79)']);
-    assert.deepEqual(await preview.locator('.message, .turn-title, .message-body').evaluateAll(parts =>
+    assert.deepEqual(await preview.locator('.message-body').evaluateAll(parts =>
+      parts.slice(0, 2).map(part => getComputedStyle(part).fontWeight)), ['650', '400']);
+    assert.deepEqual(await preview.locator('.message, .message-body').evaluateAll(parts =>
       [...new Set(parts.map(part => {
         const {backgroundColor, borderTopWidth} = getComputedStyle(part);
         return `${backgroundColor} / ${borderTopWidth}`;
@@ -171,14 +173,15 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
 
     // ChatGPT creates the conversation URL without replacing the original homepage document.
     await chat.goto('https://chatgpt.com/');
-    await chat.locator('img').evaluate(image => image.decode());
+    // The fixture assigns the blob URL asynchronously after canvas.toBlob().
+    await chat.locator('img[src^="blob:"]').evaluate(image => image.decode());
     await chat.evaluate(() => history.pushState({}, '', '/c/generated-image'));
     const imagePopup = await context.newPage();
     await imagePopup.addInitScript(() => {
       const query = chrome.tabs?.query;
       if (query) chrome.tabs.query = () => query.call(chrome.tabs, {url: 'https://chatgpt.com/c/generated-image'});
     });
-    await imagePopup.goto(origin + '/popup.html');
+    await imagePopup.goto(origin + '/src/popup.html');
     await imagePopup.locator('#pdf:enabled').waitFor();
     await imagePopup.locator('#selection summary').click();
     await imagePopup.locator('#messages input').nth(1).waitFor();
@@ -212,7 +215,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       const query = chrome.tabs?.query;
       if (query) chrome.tabs.query = () => query.call(chrome.tabs, {url: 'https://chatgpt.com/share/*'});
     });
-    await popup.goto(origin + '/popup.html');
+    await popup.goto(origin + '/src/popup.html');
     await popup.locator('#pdf:enabled').waitFor();
     await popup.setViewportSize({width: 456, height: 520});
     await popup.screenshot({path: resolve(results, 'popup-light.png')});
@@ -227,13 +230,20 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.ok(narrowSelects.every(select => select.width >= 119 && select.height >= 42));
     const coverToggle = popup.getByRole('checkbox', {name: 'Cover page', exact: true});
     const tocToggle = popup.getByRole('checkbox', {name: 'Table of contents', exact: true});
+    const pageToggle = popup.getByRole('checkbox', {name: 'Start each question on a new page'});
+    assert.equal(await pageToggle.isChecked(), false);
     for (const [cover, toc] of [[false, true], [false, false], [true, false], [true, true]]) {
+      await pageToggle.setChecked(!cover);
       await coverToggle.setChecked(cover);
       await tocToggle.setChecked(toc);
       const sections = await openPreview(() => popup.locator('#pdf').click());
       assert.equal(await sections.locator('.cover').count(), Number(cover));
       assert.equal(await sections.locator('.toc').count(), Number(toc));
       assert.equal(await sections.locator('.message').count(), 4);
+      await sections.emulateMedia({media: 'print'});
+      const breaks = await sections.locator('.message').evaluateAll(nodes =>
+        nodes.map(node => getComputedStyle(node).breakBefore));
+      assert.deepEqual(breaks, [!cover && toc ? 'page' : 'auto', 'auto', !cover ? 'page' : 'auto', 'auto']);
       if (!cover && toc) {
         const link = sections.locator('.toc a').first();
         assert.equal(await link.getAttribute('href'), '#message-1');
@@ -287,8 +297,10 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
       await offline.goto(pathToFileURL(path).href);
       await offline.evaluate(() => document.fonts.ready);
       assert.equal(await offline.locator('.katex').count(), 1);
-      assert.equal(await offline.locator('.speaker').evaluate(label => getComputedStyle(label).color),
+      assert.equal(await offline.locator('.turn-title').evaluate(label => getComputedStyle(label).backgroundColor),
         'rgb(137, 220, 194)');
+      await offline.emulateMedia({media: 'print'});
+      assert.equal(await offline.locator('html').evaluate(root => getComputedStyle(root).page), 'dark-export');
       const letter = await offline.pdf({path: resolve(results, 'garden-letter-dark.pdf'), preferCSSPageSize: true});
       assert.match(letter.toString('latin1'), /\/MediaBox \[0 0 612 792\]/);
       await offline.close();
@@ -296,7 +308,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await popup.close();
 
     const options = await context.newPage();
-    await options.goto(origin + '/options.html');
+    await options.goto(origin + '/src/options.html');
     assert.equal(await options.locator('select[name="paper"]').inputValue(), 'Letter');
     assert.equal(await options.locator('#theme-preview').getAttribute('data-theme'), 'dark');
     await options.locator('select[name="fontFamily"]').selectOption('serif');
@@ -310,6 +322,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await options.locator('#preview-cover').waitFor();
     await options.locator('[name="hideUser"]').check();
     await options.locator('#preview-user').waitFor({state: 'hidden'});
+    assert.equal(await options.locator('[name="newPagePerQuestion"]').isDisabled(), true);
     await options.locator('[name="hideUser"]').uncheck();
     await options.locator('#preview-user').waitFor();
     await options.screenshot({path: resolve(results, 'options-1280x800.png')});
@@ -339,7 +352,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     await chat.goto('https://chatgpt.com/share/missing-reply');
     await chat.locator('#chatpdf-export-button').click();
     await chat.locator('#chatpdf-notice').filter({hasText: '1 ChatGPT reply did not finish loading'}).waitFor();
-    assert.equal(context.pages().some(page => page.url().includes('/print.html#')), false);
+    assert.equal(context.pages().some(page => page.url().includes('/src/print.html#')), false);
 
     await chat.goto('https://chatgpt.com/share/garden-fixture');
     await worker.evaluate(() => chrome.storage.sync.set({theme: 'saver', hideUser: true, cover: false, toc: false}));
@@ -362,7 +375,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.equal(await chat.locator('main').evaluate(node => node.scrollTop), 19550);
 
     const roundTrip = await long.evaluate(async () => {
-      const {readExport, saveExport, deleteExport} = await import(chrome.runtime.getURL('store.js'));
+      const {readExport, saveExport, deleteExport} = await import(chrome.runtime.getURL('src/store.js'));
       const id = 'spill-check';
       const sample = new Uint8Array(8 * 1024 * 1024);
       for (let offset = 0; offset < sample.length; offset += 65536) {

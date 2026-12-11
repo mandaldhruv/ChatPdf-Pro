@@ -18,7 +18,7 @@
    npm run package
    ~~~
 
-3. Upload the versioned `chatpdf-pro-*.zip` produced in `release/` through **New item**. Open the ZIP before uploading and check that **manifest.json** is at its root with the JavaScript, HTML, icons, vendor scripts, and fonts alongside it. The ZIP should contain the built extension files and their bundled licenses.
+3. Run `npm test` to check that the GitHub download matches the build. Upload the versioned `chatpdf-pro-*.zip` produced in `release/` through **New item**. Check for **manifest.json**, **src/**, **icons/**, **vendor/** and **LICENSE** at its root.
 
 [Chrome publish guide](https://developer.chrome.com/docs/webstore/publish)
 

@@ -11,7 +11,7 @@ ChatPDF Pro is a Manifest V3 Chrome extension for exporting conversations you ca
    npm run build
    ~~~
 
-2. Open **chrome://extensions**, turn on **Developer mode**, select **Load unpacked**, and choose this project’s **dist** folder. If you have the release ZIP, you can extract it and select the directory containing manifest.json.
+2. Open **chrome://extensions**, turn on **Developer mode**, select **Load unpacked**, and choose **dist**. Also check the extracted release and GitHub source ZIPs in separate profiles. For each, select the folder containing **manifest.json**. In the source ZIP this is the project root alongside **src**.
 3. Open a conversation on ChatGPT and open the ChatPDF Pro toolbar popup. Choose **Export this chat to PDF**. In Chrome’s print dialog, set **Destination** to **Save as PDF**, keep **Margins** on **Default** to preserve the document’s margins, and save the file.
 4. Open **Select messages** before export if you want a subset. **Hide user messages** also applies to the shortcut, context menu, and floating button. The table of contents lists user questions included in the export.
 5. Use the right-click **Export this chat to PDF** item or press **Ctrl+Shift+P** on Windows/Linux or **Command+Shift+P** on macOS. If another shortcut takes priority or Chrome leaves the command unassigned, set another key at **chrome://extensions/shortcuts**.
@@ -50,6 +50,6 @@ npm test
 - **A model or timestamp is missing.** The extension uses the details exposed by the page. If no conversation timestamp is available, the cover labels the date as the export date.
 - **Canvas or citations are incomplete.** Open the canvas in ChatGPT before exporting it. Sources, attachment names, footnotes, and canvas content must be present in the page. Hover-only citation details with no exposed link and content hidden by an editor’s virtualization can be unavailable.
 - **The PDF has no bookmark sidebar.** The document has semantic headings and the contents links are clickable. A PDF’s bookmark panel depends on the browser’s PDF output path and the viewer. Chrome’s ordinary Save as PDF dialog has no bookmark setting.
-- **Dark pages print with white edges.** Browser margins leave the paper around the dark content area white. The document uses print color adjustment to preserve the selected theme.
+- **Dark PDFs show white edges.** Choose **Save as PDF** and keep **Margins** on **Default** so Chrome uses the document's page styling. If a physical printer leaves white edges, check whether it supports borderless printing.
 
 See [Privacy policy](../PRIVACY.md) and [Chrome Web Store release guide](PUBLISHING.md).

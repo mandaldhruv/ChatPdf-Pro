@@ -192,6 +192,7 @@ async function prepare(conversation) {
 }
 
 async function render(meta, settings, turns, canvases, sources) {
+  main.classList.toggle('question-pages', settings.newPagePerQuestion);
   if (settings.cover) main.append(cover(meta, turns.length));
   else main.append(element('h1', meta.title));
   const toc = element('nav', '', 'toc');
@@ -265,7 +266,7 @@ async function localText(path) {
 
 async function downloadHtml(title, pageCss) {
   const [printCss, messageCss, katexCss, fontCss] = await Promise.all([
-    localText('print.css'), localText('message.css'), localText('vendor/katex.min.css'), localText('vendor/fonts.css')
+    localText('src/print.css'), localText('src/message.css'), localText('vendor/katex.min.css'), localText('vendor/fonts.css')
   ]);
   const bundledCss = katexCss + '\n' + fontCss;
   const fonts = new Map();

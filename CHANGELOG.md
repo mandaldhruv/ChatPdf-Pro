@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.8 · 2026-12-11
+
+- Install directly from either GitHub’s main branch ZIP or the release ZIP. Both include the manifest, icons, fonts and libraries.
+- Add an optional page break before each question in printed PDFs. Continuous layout remains the default.
+- Use blue You and green ChatGPT header strips above unboxed text, reduce print margins and extend dark backgrounds to the page edges.
+
 ## 1.0.7 · 2026-12-07
 
 - Show blue **You** and green **ChatGPT** labels above plain, unboxed conversation text in Light and Dark exports and the Options preview.

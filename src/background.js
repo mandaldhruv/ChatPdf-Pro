@@ -2,7 +2,7 @@ import {chatUrl, externalImages, getSettings, isProviderHost, openChatError} fro
 import {deleteExport, encode, pruneExports, saveExport, startSession} from './store.js';
 
 const menu = 'chatpdf-export';
-const assets = ['vendor/purify.min.js', 'selectors.js', 'sanitize.js', 'media.js', 'content.js'];
+const assets = ['vendor/purify.min.js', 'src/selectors.js', 'src/sanitize.js', 'src/media.js', 'src/content.js'];
 const sites = ['https://chatgpt.com/*', 'https://chat.openai.com/*'];
 const chatOrigins = new Set(sites.map(site => new URL(site).origin));
 const jobs = new Map();
@@ -71,7 +71,7 @@ async function run(tab, format, selected) {
     await saveExport(job.token, job.chunks.join(''), settings, format);
     try {
       const opened = await chrome.tabs.create({
-        windowId: tab.windowId, openerTabId: tab.id, url: chrome.runtime.getURL('print.html#' + job.token)
+        windowId: tab.windowId, openerTabId: tab.id, url: chrome.runtime.getURL('src/print.html#' + job.token)
       });
       if (opened.id != null) await chrome.storage.session.set({['preview:' + opened.id]: job.token});
     } catch (error) {
@@ -175,7 +175,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     chrome.tabs.get(tabId).then(tab => run(tab, 'pdf')).then(respond, error => respond({error: error.message}));
     return true;
   }
-  if (sender.url !== chrome.runtime.getURL('popup.html') || message.kind !== 'start-export') return;
+  if (sender.url !== chrome.runtime.getURL('src/popup.html') || message.kind !== 'start-export') return;
   if (!['pdf', 'md', 'html', 'list'].includes(message.format)) return;
   chrome.tabs.get(message.tabId).then(tab => run(tab, message.format, message.selected))
     .then(result => respond({result}), error => respond({error: error.message}));

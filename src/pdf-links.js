@@ -1,4 +1,4 @@
-import {PDFArray, PDFDict, PDFDocument, PDFName, PDFRef} from './vendor/pdf-lib.esm.min.js';
+import {PDFArray, PDFDict, PDFDocument, PDFName, PDFRef} from '../vendor/pdf-lib.esm.min.js';
 
 const key = name => PDFName.of(name);
 

@@ -1,15 +1,18 @@
 .message {
   --you-label: #304fa5;
   --chatgpt-label: #17614f;
-  margin: 0 0 1.35em;
+  --strip-ink: #fff;
+  margin: 0 0 1.1em;
 }
 [data-theme="dark"] .message {
   --you-label: #b3c5ff;
   --chatgpt-label: #89dcc2;
+  --strip-ink: #121e36;
 }
 [data-theme="saver"] .message {
-  --you-label: #000;
-  --chatgpt-label: #000;
+  --you-label: transparent;
+  --chatgpt-label: transparent;
+  --strip-ink: #000;
 }
 .message .turn-title {
   display: flex;
@@ -17,13 +20,22 @@
   align-items: baseline;
   justify-content: space-between;
   gap: .2em .65em;
-  margin: 0 0 .36em;
+  margin: 0 0 .52em;
+  padding: .22em .78em;
+  border-radius: .32em;
+  color: var(--strip-ink);
+  background: var(--chatgpt-label);
+  print-color-adjust: exact;
+  break-inside: avoid;
   font-size: 1em;
   line-height: 1.4;
   break-after: avoid;
 }
-.message .speaker { color: var(--chatgpt-label); font-weight: 750; }
-.message.user .speaker { color: var(--you-label); }
-.message time { color: inherit; font-size: .84em; font-weight: normal; opacity: .8; }
+.message.user .turn-title { background: var(--you-label); }
+.message .speaker { font-weight: 750; }
+.message time { color: inherit; font-size: .84em; font-weight: normal; }
+.message.user .message-body { font-weight: 650; }
+.message-body { break-before: avoid; padding-inline: .45em; }
+[data-theme="saver"] .message :is(.turn-title, .message-body) { padding: 0; }
 .message-body > :first-child { margin-top: 0; }
 .message-body > :last-child { margin-bottom: 0; }

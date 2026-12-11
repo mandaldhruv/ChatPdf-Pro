@@ -4,29 +4,39 @@
 <h1 align="center">ChatPDF Pro</h1>
 <p align="center">Export ChatGPT conversations to PDF, Markdown, and offline HTML.</p>
 <p align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.7"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.7"></a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.8"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.8"></a>
   <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
   <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
 </p>
 <h3 align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.7/chatpdf-pro-1.0.7.zip">⬇ Download ChatPDF Pro for Chrome</a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.8/chatpdf-pro-1.0.8.zip">⬇ Download ChatPDF Pro for Chrome</a>
 </h3>
-<p align="center"><code>chatpdf-pro-1.0.7.zip</code> · Desktop Chrome 131+</p>
+<p align="center"><code>chatpdf-pro-1.0.8.zip</code> · Desktop Chrome 131+</p>
 <p align="center"><a href="#quick-start">Install with screenshots</a> · <a href="#screenshots">See the extension in action</a></p>
 
 ## Quick start
 
 **Download → Extract → Load unpacked**
 
-### 1. Download the release ZIP
+### 1. Download either ZIP
 
-The download gives you **chatpdf-pro-1.0.7.zip**. On the release page, the same file is under **Assets**. [Download the ZIP](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.7/chatpdf-pro-1.0.7.zip)
+- **Stable release** · [Download chatpdf-pro-1.0.8.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.8/chatpdf-pro-1.0.8.zip) for the extension alone.
+- **Latest code** · On the repository’s **main** branch, click **Code → Download ZIP**. This includes the extension and project files.
+
+Both work directly in Chrome after extraction. No build or terminal needed.
 
 [![GitHub release Assets panel highlighting the installable ZIP](assets/readme/install/01-download-release-zip.png)](assets/readme/install/01-download-release-zip.png)
 
 ### 2. Extract it and find the extension folder
 
-On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP. Find the extracted folder that has **manifest.json** inside it.
+On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-click the ZIP.
+
+| Download | Folder to select in Chrome |
+| --- | --- |
+| Release ZIP | The extracted `chatpdf-pro-1.0.8` folder |
+| Code → Download ZIP | The `ChatPdf-Pro-main` folder containing `manifest.json` and `src` side by side |
+
+If you see two folders with the same name, open the outer one and select the **inner folder**. Keep it somewhere permanent. Chrome reads the extension from that folder.
 
 [![Contents of the extracted ChatPDF Pro folder with manifest.json highlighted](assets/readme/install/02-find-manifest.png)](assets/readme/install/02-find-manifest.png)
 
@@ -38,7 +48,7 @@ Type `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**
 
 ### Export your first chat
 
-Check that Chrome shows **ChatPDF Pro 1.0.7** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
+Check that Chrome shows **ChatPDF Pro 1.0.8** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
 
 [![Installed ChatPDF Pro card showing the version and the enabled toggle](assets/readme/install/04-confirm-installation.png)](assets/readme/install/04-confirm-installation.png)
 
@@ -59,6 +69,7 @@ Use <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows and Linux or <k
 
 - **Choose what to keep.** Export the whole conversation, select individual messages, or hide your prompts. Works with open chats and ChatGPT share links.
 - **Keep the details.** Preserve supported equations, syntax-highlighted code, tables, links, images, vector charts, and open Canvas content.
+- **Give each question its own page.** Enable **Start each question on a new page** in the popup or Options. Each question starts on a fresh PDF page and its answer follows below, continuing as needed. Leave it off for a continuous layout. This setting is unavailable when you hide your messages.
 - **Lay out the document.** Choose A4 or Letter, Light, Dark, or Print-saver. Use **Cover page** for a separate title sheet and **Table of contents** for clickable links to your questions. You can keep either one, both, or neither.
 - **Export from the chat.** Use the toolbar popup, right-click menu, keyboard shortcut, or optional floating button.
 
@@ -83,7 +94,7 @@ Pick the turns to include and use the same selection for PDF, Markdown, or HTML.
 
 ### PDF output
 
-This university exam-prep example follows six graph algorithm questions and their answers. Blue **You** and green **ChatGPT** labels mark each turn above plain conversation text. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click any screenshot to view it full size.
+This university exam-prep example follows six graph algorithm questions and their answers. Blue **You** and green **ChatGPT** header strips mark each turn above plain conversation text. The cover shows the conversation details, the linked contents jump to each question, and the worked Dijkstra example keeps its equation and weighted graph in the PDF. Click any screenshot to view it full size.
 
 <p align="center">
   <a href="assets/readme/pdf-cover.png"><img src="assets/readme/pdf-cover.png" width="224" alt="Graph Algorithms Exam Prep cover with the conversation details and 12 messages"></a>
@@ -112,7 +123,9 @@ npm ci
 npm run build
 ```
 
-Load `dist/` through **Load unpacked**. After making changes, rebuild, reload the extension, and refresh the ChatGPT tab.
+Load `dist/` through **Load unpacked** for a release-style build, or load the repository root to develop directly. After making changes, rebuild if using `dist/`, reload the extension, and refresh the ChatGPT tab.
+
+The root [manifest.json](manifest.json) points to the same `src/` files in both downloads. After changing bundled dependencies, fonts, the icon source, or asset generation, run `npm run sync-assets` and commit the updated `vendor/` and `icons/` files. Never edit generated files directly.
 
 ```bash
 npx playwright install chromium

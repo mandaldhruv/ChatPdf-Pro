@@ -8,7 +8,7 @@ const output = resolve(root, 'dist');
 const from = path => resolve(root, path);
 const to = path => resolve(output, path);
 const sources = [
-  'manifest.json', 'background.js', 'common.js', 'content.js', 'controls.js', 'floating.css',
+  'background.js', 'common.js', 'content.js', 'controls.js', 'floating.css',
   'floating.js', 'media.js', 'markdown.js', 'message.css', 'options.html', 'options.js', 'popup.css', 'popup.html',
   'popup.js', 'pdf-links.js', 'print.css', 'print.html', 'print.js', 'sanitize.js', 'selectors.js', 'store.js'
 ];
@@ -32,8 +32,9 @@ const vendors = {
 };
 
 await rm(output, {force: true, recursive: true});
-await Promise.all(['icons', 'vendor/fonts'].map(dir => mkdir(to(dir), {recursive: true})));
-await Promise.all(sources.map(path => cp(from('src/' + path), to(path))));
+await Promise.all(['icons', 'vendor/fonts', 'src'].map(dir => mkdir(to(dir), {recursive: true})));
+await Promise.all(sources.map(path => cp(from('src/' + path), to('src/' + path))));
+await cp(from('manifest.json'), to('manifest.json'));
 await cp(from('LICENSE'), to('LICENSE'));
 await Promise.all(Object.entries(vendors).map(async ([source, target]) => {
   if (!target.endsWith('.js')) {
@@ -55,7 +56,7 @@ if (!cssFonts.length || cssFonts.some(path => !fonts.includes(path.replace(/^fon
   throw new Error('KaTeX CSS references a font that was not bundled.');
 }
 await writeFile(to('vendor/katex.min.css'), css);
-await cp(from('src/fonts.css'), to('vendor/fonts.css'));
+await writeFile(to('vendor/fonts.css'), (await readFile(from('src/fonts.css'), 'utf8')).replace(/\r\n/g, '\n'));
 
 const languages = from('node_modules/@highlightjs/cdn-assets/languages');
 const grammarFiles = (await readdir(languages)).filter(name => name.endsWith('.min.js')).sort();
