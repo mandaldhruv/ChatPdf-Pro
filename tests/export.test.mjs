@@ -316,7 +316,7 @@ test('unpacked Chrome extension exports shared, selected, and virtualized chats'
     assert.match(await updated.locator('.message-body').innerText(), /Updated answer/);
     await updated.close();
     const opening = context.waitForEvent('page');
-    await popup.getByRole('button', {name: 'Options & preview'}).click();
+    await popup.getByRole('button', {name: 'Options & Preview PDF'}).click();
     const options = await opening;
     await options.locator('#theme-preview[data-theme="dark"]').waitFor();
     await popup.locator('select[name="theme"]').selectOption('light');
