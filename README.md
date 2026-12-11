@@ -4,14 +4,14 @@
 <h1 align="center">ChatPDF Pro</h1>
 <p align="center">Export ChatGPT conversations to PDF, Markdown, and offline HTML.</p>
 <p align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.8"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.8"></a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/tag/v1.0.9"><img src="assets/readme/badge-release.png" width="116" height="26" alt="Release v1.0.9"></a>
   <a href="#quick-start"><img src="assets/readme/badge-chrome.png" width="104" height="26" alt="Chrome 131 or newer"></a>
   <a href="LICENSE"><img src="assets/readme/badge-license.png" width="99" height="26" alt="MIT license"></a>
 </p>
 <h3 align="center">
-  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.8/chatpdf-pro-1.0.8.zip">⬇ Download ChatPDF Pro for Chrome</a>
+  <a href="https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.9/chatpdf-pro-1.0.9.zip">⬇ Download ChatPDF Pro for Chrome</a>
 </h3>
-<p align="center"><code>chatpdf-pro-1.0.8.zip</code> · Desktop Chrome 131+</p>
+<p align="center"><code>chatpdf-pro-1.0.9.zip</code> · Desktop Chrome 131+</p>
 <p align="center"><a href="#quick-start">Install with screenshots</a> · <a href="#screenshots">See the extension in action</a></p>
 
 ## Quick start
@@ -20,7 +20,7 @@
 
 ### 1. Download either ZIP
 
-- **Stable release** · [Download chatpdf-pro-1.0.8.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.8/chatpdf-pro-1.0.8.zip) for the extension alone.
+- **Stable release** · [Download chatpdf-pro-1.0.9.zip](https://github.com/mandaldhruv/ChatPdf-Pro/releases/download/v1.0.9/chatpdf-pro-1.0.9.zip) for the extension alone.
 - **Latest code** · On the repository’s **main** branch, click **Code → Download ZIP**. This includes the extension and project files.
 
 Both work directly in Chrome after extraction. No build or terminal needed.
@@ -33,7 +33,7 @@ On Windows, right-click the ZIP and choose **Extract All**. On macOS, double-cli
 
 | Download | Folder to select in Chrome |
 | --- | --- |
-| Release ZIP | The extracted `chatpdf-pro-1.0.8` folder |
+| Release ZIP | The extracted `chatpdf-pro-1.0.9` folder |
 | Code → Download ZIP | The `ChatPdf-Pro-main` folder containing `manifest.json` and `src` side by side |
 
 If you see two folders with the same name, open the outer one and select the **inner folder**. Keep it somewhere permanent. Chrome reads the extension from that folder.
@@ -48,7 +48,7 @@ Type `chrome://extensions` in Chrome’s address bar. Turn on **Developer mode**
 
 ### Export your first chat
 
-Check that Chrome shows **ChatPDF Pro 1.0.8** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
+Check that Chrome shows **ChatPDF Pro 1.0.9** with its switch turned on. Open or refresh a ChatGPT conversation or share link. Click the **Extensions** puzzle icon in the toolbar, then choose **ChatPDF Pro → Export this chat to PDF**. In the print dialog, choose **Save as PDF** and keep **Margins** on **Default**.
 
 [![Installed ChatPDF Pro card showing the version and the enabled toggle](assets/readme/install/04-confirm-installation.png)](assets/readme/install/04-confirm-installation.png)
 
